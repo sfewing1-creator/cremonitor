@@ -470,11 +470,11 @@ html, body { height: 100%; overflow: hidden; background: var(--bg-primary); colo
 
 <!-- TAB 6 -->
 <div class="tab-panel" id="tab-events">
-  <div class="section-label">Industry Conferences & Events</div>
+  <div class="section-label">Industry Conferences & Events · 2026 Calendar</div>
   <div class="three-col">
-    <div class="card"><div class="card-header"><span class="card-title">INDUSTRIAL / LOGISTICS</span></div><div class="card-body" id="eventsIndustrial"></div></div>
-    <div class="card"><div class="card-header"><span class="card-title">INSTITUTIONAL INVESTOR</span></div><div class="card-body" id="eventsInstitutional"></div></div>
-    <div class="card"><div class="card-header"><span class="card-title">PRIVATE WEALTH / FAMILY OFFICE</span></div><div class="card-body" id="eventsWealth"></div></div>
+    <div class="card"><div class="card-header"><span class="card-title">INDUSTRIAL / LOGISTICS</span></div><div class="card-date">12 events · Source: NAIOP, Realcomm, InterFace, GCCA</div><div class="card-body" id="eventsIndustrial" style="max-height:600px"></div></div>
+    <div class="card"><div class="card-header"><span class="card-title">INSTITUTIONAL INVESTOR</span></div><div class="card-date">18 events · Source: IREI, PREA, NCREIF, Nareit, IMN, CREFC</div><div class="card-body" id="eventsInstitutional" style="max-height:600px"></div></div>
+    <div class="card"><div class="card-header"><span class="card-title">PRIVATE WEALTH / FAMILY OFFICE</span></div><div class="card-date">16 events · Source: IMN, Opal, DC Finance, CAASA, Stanger</div><div class="card-body" id="eventsWealth" style="max-height:600px"></div></div>
   </div>
 </div>
 
@@ -531,11 +531,63 @@ transactions.forEach(t=>{const tr=document.createElement('tr');tr.innerHTML=`<td
 
 const today=new Date();
 const events={
-industrial:[{name:'NAIOP I.CON',date:'2026-03-10',loc:'Long Beach, CA'},{name:'IWLA Convention',date:'2026-03-23',loc:'Orlando, FL'},{name:'SIOR Spring Conference',date:'2026-04-14',loc:'San Diego, CA'},{name:'ProMat / MODEX',date:'2026-04-20',loc:'Chicago, IL'},{name:'Global Cold Chain Conference',date:'2026-06-08',loc:'Nashville, TN'},{name:'NAIOP CRE.Converge',date:'2026-10-12',loc:'Las Vegas, NV'}],
-institutional:[{name:'IREI Vail Conference',date:'2026-03-02',loc:'Vail, CO'},{name:'PREA Spring Conference',date:'2026-03-18',loc:'New York, NY'},{name:'IMN Beneficial Interest',date:'2026-05-04',loc:'Miami, FL'},{name:'NAREIM Executive Meeting',date:'2026-05-18',loc:'Chicago, IL'},{name:'NCREIF Summer Conference',date:'2026-07-14',loc:'Boston, MA'},{name:'ULI Fall Meeting',date:'2026-10-26',loc:'Dallas, TX'}],
-wealth:[{name:'ADISA Annual Conference',date:'2026-04-06',loc:'Las Vegas, NV'},{name:'iCapital Wealth Summit',date:'2026-05-12',loc:'New York, NY'},{name:'CAIS Alternative Investment Summit',date:'2026-06-15',loc:'Beverly Hills, CA'},{name:'Family Office Networks RE Forum',date:'2026-09-21',loc:'New York, NY'},{name:'Stanger Wealth Summit',date:'2026-10-05',loc:'Scottsdale, AZ'}]
+industrial:[
+{name:'NAIOP National Forums Symposium',date:'2026-02-04',loc:'Scottsdale, AZ',detail:'Members-only closed-door peer exchange for CRE developers, owners & investors.',url:'https://www.naiop.org/'},
+{name:'NAIOP I.CON West',date:'2026-03-03',loc:'Los Angeles, CA',detail:'Premier industrial conference. IOS deep-dive, AI keynote, Port of LA tour, Asian capital panel.',url:'https://www.naiop.org/events-and-sponsorship/corporate-events-list/conferences/2026-icon-west-the-industrial-conference/'},
+{name:'THE Inland Empire CRE Conference',date:'2026-04-16',loc:'Moreno Valley, CA',detail:'Industrial, retail, multifamily — SoCal/IE, the nation\'s #1 logistics market.',url:'https://interfaceconferencegroup.com/'},
+{name:'NAIOP CRE.Converge Spring',date:'2026-04-15',loc:'Las Vegas, NV',detail:'NAIOP flagship. Industrial dev, capital markets, JV structures, sovereign flows.',url:'https://www.naiop.org/'},
+{name:'JLL Industrial & Logistics Summit',date:'2026-04-28',loc:'Chicago, IL',detail:'JLL-hosted deep dive on logistics markets, supply chain trends, rent forecasts.',url:'https://www.jll.com/'},
+{name:'NAIOP I.CON Data Centers',date:'2026-05-19',loc:'Jersey City, NJ',detail:'New conference for data center developers, owners & investors. Pairs with I.CON East.',url:'https://www.naiop.org/events-and-sponsorship/corporate-events-list/conferences/2026-icon-data-centers/'},
+{name:'NAIOP I.CON East',date:'2026-05-20',loc:'Jersey City, NJ',detail:'Nation\'s largest industrial RE gathering. IOS, ports, tariffs, reshoring, capital markets.',url:'https://www.naiop.org/events-and-sponsorship/corporate-events-list/conferences/2026-icon-east-the-industrial-conference/'},
+{name:'SIOR World Conference Spring',date:'2026-05-12',loc:'Nashville, TN',detail:'Top industrial & office brokers. Peer networking, market intel, referral business.',url:'https://www.sior.com/'},
+{name:'Realcomm | IBcon',date:'2026-06-03',loc:'San Diego, CA',detail:'CRE tech — industrial, office, multifamily. Smart buildings, AI, automation.',url:'https://realcomm.com/realcomm-2026/home/'},
+{name:'IOS & Specialty Industrial Conference',date:'2026-06-10',loc:'Dallas, TX',detail:'Focused on IOS, cold storage, intermodal, and specialty industrial sectors.',url:''},
+{name:'Global Cold Chain Conference',date:'2026-06-08',loc:'Nashville, TN',detail:'GCCA annual — cold storage ops, capacity, construction, capital investment.',url:''},
+{name:'NAIOP CRE.Converge Fall + I.CON Central',date:'2026-09-22',loc:'Atlanta, GA',detail:'NAIOP fall flagship with I.CON Central industrial track.',url:'https://www.naiop.org/'}
+],
+institutional:[
+{name:'CREFC January Conference',date:'2026-01-12',loc:'Miami, FL',detail:'CRE finance council — CMBS, structured finance, debt markets outlook for 2026.',url:'https://www.crefc.org/'},
+{name:'IMN RE Debt & Special Situations',date:'2026-02-10',loc:'Miami, FL',detail:'Distressed debt, workouts, special servicing, CRE CLOs. Institutional debt investors.',url:'https://informaconnect.com/'},
+{name:'SIOR Spring Conference',date:'2026-03-03',loc:'Los Angeles, CA',detail:'Top industrial & office brokers. Peer networking, market intel.',url:'https://www.sior.com/'},
+{name:'CFA Investment Mgmt Conference',date:'2026-03-22',loc:'Palm Desert, CA',detail:'Institutional asset mgmt — RE allocations, macro outlook, portfolio construction.',url:'https://www.cfainstitute.org/'},
+{name:'IREI VIP Americas',date:'2026-03-25',loc:'Scottsdale, AZ',detail:'Flagship institutional RE event — investment managers, investors & consultants.',url:'https://irei.com/events/'},
+{name:'NCREIF Spring Conference',date:'2026-03-26',loc:'Chicago, IL',detail:'ODCE fund performance benchmarking, NPI data review, institutional allocations.',url:'https://www.ncreif.org/'},
+{name:'PREA Spring Conference',date:'2026-03-26',loc:'Nashville, TN',detail:'Pension Real Estate Association — pension funds, endowments, institutional allocators.',url:'https://www.prea.org/'},
+{name:'IREI / Nareit REIT Index Webinar',date:'2026-04-07',loc:'Virtual',detail:'Q1 2026 FTSE Nareit Index performance review with Nareit & CenterSquare.',url:'https://irei.com/events/'},
+{name:'Nareit REITworld 2026',date:'2026-04-14',loc:'Las Vegas, NV',detail:'Public REIT industry conference — earnings outlooks, capital markets, sector deep-dives.',url:'https://www.reit.com/'},
+{name:'Pension Bridge Annual Conference',date:'2026-05-05',loc:'San Francisco, CA',detail:'Pension fund CIOs and allocators. RE allocation strategy, manager selection.',url:''},
+{name:'IMN RE CFO & COO Forum (West)',date:'2026-05-12',loc:'Dana Point, CA',detail:'RE CFOs and COOs — fund operations, reporting, capital structures.',url:'https://informaconnect.com/'},
+{name:'PERE Global Investor Summit',date:'2026-06-02',loc:'New York, NY',detail:'Private equity real estate — LP/GP dynamics, fundraising, deal flow.',url:''},
+{name:'CREFC Annual Conference',date:'2026-06-09',loc:'New York, NY',detail:'Mid-year CRE debt markets, structured finance, regulatory updates.',url:'https://www.crefc.org/'},
+{name:'IREI VIP Conference',date:'2026-06-10',loc:'Chicago, IL',detail:'Institutional investors, investment managers — deal flow, capital trends.',url:'https://irei.com/events/'},
+{name:'INREV Annual Conference',date:'2026-06-17',loc:'Amsterdam, NL',detail:'European institutional RE investors — cross-border capital, fund structures.',url:''},
+{name:'NCREIF Summer Conference',date:'2026-07-14',loc:'Boston, MA',detail:'Mid-year ODCE and NPI data review. Industrial allocation trends.',url:'https://www.ncreif.org/'},
+{name:'ULI Fall Meeting',date:'2026-09-15',loc:'Denver, CO',detail:'Urban Land Institute flagship — 6,000+ attendees, industrial/logistics track.',url:'https://uli.org/'},
+{name:'PREA Institutional Investor Conference',date:'2026-10-07',loc:'Washington, DC',detail:'Fall conference for pension RE allocators. Industrial overweight thesis.',url:'https://www.prea.org/'}
+],
+wealth:[
+{name:'FOX Private Family Capital Summit',date:'2026-03-16',loc:'Bonita Springs, FL',detail:'Family Office Exchange — RE investing, direct deals, related companies founder keynote.',url:'https://www.familyoffice.com/'},
+{name:'Stanger Non-Traded REIT Investor Day',date:'2026-03-27',loc:'New York, NY (Virtual)',detail:'NTR market update, B-REIT flows, distribution rates, NAV trends.',url:''},
+{name:'DC Finance Dallas Family Office Conf.',date:'2026-04-14',loc:'Dallas, TX',detail:'7th annual. SFOs, ultra-HNW. RE allocation, direct deals, tax strategy.',url:'https://nyc-wealth.com/'},
+{name:'iGlobal Forum Private RE Summit',date:'2026-04-20',loc:'New York, NY',detail:'Private real estate investing for family offices and private wealth managers.',url:''},
+{name:'CAASA Family Office Summit',date:'2026-04-28',loc:'Toronto, ON',detail:'SFO-exclusive sessions. Private markets, RE allocation. 50%+ SFO speakers.',url:'https://caasa.ca/'},
+{name:'Family Office CRE Investor Forum',date:'2026-05-08',loc:'Miami, FL',detail:'Direct CRE investing, co-investment, fund allocation for family offices.',url:''},
+{name:'iCapital Wealth Summit',date:'2026-05-12',loc:'New York, NY',detail:'Alternatives platform — RE fund access, B-REIT distribution, wealth advisory.',url:''},
+{name:'RealShare Industrial 2026',date:'2026-05-19',loc:'Chicago, IL',detail:'Industrial RE focus — logistics, last-mile, IOS, investor panels.',url:''},
+{name:'IMN Family Office West',date:'2026-06-15',loc:'Dana Point, CA',detail:'Family offices, RIAs. RE investing, tax, succession. Waldorf Astoria.',url:'https://informaconnect.com/family-office-west/'},
+{name:'IMN B-REIT Investor Forum',date:'2026-06-23',loc:'New York, NY',detail:'Non-traded REIT investor forum — BREIT, SREIT, AREIT performance & flows.',url:'https://informaconnect.com/'},
+{name:'Opal Family Office Forum',date:'2026-06-24',loc:'Newport, RI',detail:'1,000+ participants. Alternatives, direct deals, RE, impact investing.',url:'https://opalgroup.net/'},
+{name:'CAIS Alternative Investment Summit',date:'2026-06-15',loc:'Beverly Hills, CA',detail:'Alts platform — RE allocations, B-REIT access, advisor education.',url:''},
+{name:'DC Finance NY Family Office Conf.',date:'2026-09-15',loc:'New York, NY',detail:'SFO decision-makers. Capital preservation, direct RE, next-gen.',url:'https://nyc-wealth.com/'},
+{name:'Preqin Private Real Estate Summit',date:'2026-09-29',loc:'New York, NY',detail:'Private RE data & analytics — fund performance, dry powder, institutional trends.',url:''},
+{name:'Stanger Wealth Summit',date:'2026-10-05',loc:'Scottsdale, AZ',detail:'Non-traded REIT & alts — distribution trends, advisor channel, due diligence.',url:''},
+{name:'IMN Family Office East',date:'2026-10-26',loc:'Coral Gables, FL',detail:'Closed-door roundtables. AI matchmaking. RE-focused family office networking.',url:'https://informaconnect.com/imn-family-office-east/'}
+]
 };
-function renderEvents(id,evts){const el=document.getElementById(id);el.innerHTML=evts.map(e=>{const d=new Date(e.date);const isPast=d<today;return`<div class="metric-row${isPast?' event-past':''}"><div><div style="font-weight:600;color:${isPast?'var(--text-muted)':'var(--text-primary)'}">${e.name}${isPast?' <span class="tag tag-past">PAST</span>':''}</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px">${e.loc}</div></div><div style="font-family:var(--font-mono);font-size:12px;color:${isPast?'var(--text-muted)':'var(--accent-amber)'}">${d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</div></div>`}).join('')}
+function renderEvents(id,evts){const el=document.getElementById(id);el.innerHTML=evts.map(e=>{const d=new Date(e.date+'T00:00:00');const isPast=d<today;const nameHtml=e.url?`<a href="${e.url}" target="_blank" style="color:inherit;text-decoration:underline dotted;text-underline-offset:2px">${e.name}</a>`:e.name;return`<div class="metric-row${isPast?' event-past':''}" style="flex-wrap:wrap;gap:2px">
+<div style="flex:1;min-width:200px"><div style="font-weight:600;color:${isPast?'var(--text-muted)':'var(--text-primary)'}">${nameHtml}${isPast?' <span class="tag tag-past">PAST</span>':''}</div><div style="font-size:11.5px;color:var(--text-muted);margin-top:3px">${e.detail||''}</div></div>
+<div style="text-align:right;flex-shrink:0"><div style="font-family:var(--font-mono);font-size:12px;color:${isPast?'var(--text-muted)':'var(--accent-amber)'}">${d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</div><div style="font-size:11px;color:var(--text-muted)">${e.loc}</div></div>
+</div>`}).join('')}
 renderEvents('eventsIndustrial',events.industrial);
 renderEvents('eventsInstitutional',events.institutional);
 renderEvents('eventsWealth',events.wealth);
