@@ -3,845 +3,560 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CRE Industrial Market Monitor — v2</title>
+<title>CRE Industrial Market Monitor</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --bg:#0a0e14;--bg2:#111820;--bg3:#161e28;
-  --bdr:#1e2a38;--bdr2:#2a3a4e;
-  --tx:#e8edf3;--tx2:#7a8a9e;--tx3:#4a5a6e;
-  --grn:#00d68f;--grn2:#00d68f22;--red:#ff5c5c;--red2:#ff5c5c22;
-  --amb:#ffb347;--amb2:#ffb34722;--blu:#4ea8de;--blu2:#4ea8de22;
-  --cyn:#22d3ee;--cyn2:#22d3ee22;--prp:#a78bfa;--prp2:#a78bfa22;
-  --font:'IBM Plex Sans',system-ui,sans-serif;
-  --mono:'JetBrains Mono','Fira Code',monospace;
+:root {
+  --bg-primary: #0a0e14;
+  --bg-secondary: #111820;
+  --bg-card: #151c27;
+  --bg-card-hover: #1a2332;
+  --border-color: #2a3a4e;
+  --border-bright: #3d5570;
+  --text-primary: #e8edf3;
+  --text-secondary: #8899aa;
+  --text-muted: #556677;
+  --accent-amber: #f0a030;
+  --accent-amber-dim: #c07818;
+  --accent-green: #2ecc71;
+  --accent-red: #e74c3c;
+  --accent-blue: #3498db;
+  --accent-cyan: #1abc9c;
+  --accent-purple: #9b59b6;
+  --kpi-bg: #0d1219;
+  --font-mono: 'IBM Plex Mono', monospace;
+  --font-sans: 'IBM Plex Sans', sans-serif;
 }
-html,body{height:100%;overflow:hidden;font-family:var(--font);background:var(--bg);color:var(--tx);font-size:15px;line-height:1.4}
-a{color:var(--blu);text-decoration:none}
-.shell{display:flex;flex-direction:column;height:100vh}
-.header{background:linear-gradient(180deg,var(--bg2),var(--bg));border-bottom:1px solid var(--bdr);padding:6px 20px 0;flex-shrink:0}
-.header-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
-.header h1{font-size:22px;font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:8px;color:var(--amb)}
-.header h1 .dot{width:10px;height:10px;border-radius:50%;background:var(--grn);box-shadow:0 0 6px #00d68f88}
-.header .sub{font-size:13px;color:var(--tx3);margin-left:14px;white-space:nowrap}
-.header .ts{text-align:right;font-size:12px;color:var(--tx2)}
-.header .ts span{display:block;font-family:var(--mono);font-size:13px;color:var(--tx);margin-top:1px}
-.tabs{display:flex;gap:0;overflow-x:auto}
-.tab{background:transparent;color:var(--tx2);border:1px solid transparent;border-bottom:1px solid var(--bdr);border-radius:6px 6px 0 0;padding:6px 20px;font:inherit;font-size:15.5px;cursor:pointer;white-space:nowrap;transition:.15s;margin-bottom:-1px}
-.tab:hover{color:var(--tx)}
-.tab.active{background:var(--bg2);color:var(--amb);font-weight:600;border-color:var(--bdr);border-bottom-color:var(--bg2)}
-.pages{flex:1;overflow:hidden;position:relative}
-.pg{display:none;position:absolute;inset:0;padding:8px 20px 6px;overflow:hidden}
-.pg.active{display:flex;flex-direction:column}
-.card{background:var(--bg2);border:2px solid #3d5570;border-radius:8px;padding:8px 10px;overflow:hidden;display:flex;flex-direction:column}
-.card h3{font-size:14.5px;font-weight:600;margin-bottom:4px;flex-shrink:0;color:var(--tx2);text-transform:uppercase;letter-spacing:.03em}
-.card-hdr{display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-shrink:0}
-.card-hdr h3{margin-bottom:0;flex:1}
-.card-hdr .src-link,.card-hdr .info-link,.card-hdr .expand-btn{font-size:11px;font-weight:500;cursor:pointer;padding:2px 7px;border-radius:3px;flex-shrink:0;transition:.15s;border:1px solid transparent}
-.card-hdr .src-link{color:var(--tx3)}
-.card-hdr .src-link:hover{color:var(--cyn);border-color:var(--cyn)}
-.card-hdr .info-link{color:var(--blu);opacity:.7}
-.card-hdr .info-link:hover{opacity:1;border-color:var(--blu)}
-.card-hdr .expand-btn{color:var(--tx3);font-size:14px;padding:0 5px;line-height:1}
-.card-hdr .expand-btn:hover{color:var(--grn);border-color:var(--grn)}
-.card.expanded{position:fixed!important;inset:8px!important;z-index:500!important;flex:none!important;border-radius:12px;box-shadow:0 12px 48px rgba(0,0,0,.7);border-color:#5a8ab5}
-.card.expanded .tbl-wrap,.card.expanded .scroll,.card.expanded .commentary,.card.expanded .news-list{max-height:none;overflow-y:auto}
-.expand-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:499}
-.expand-backdrop.open{display:block}
-.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:1000;align-items:center;justify-content:center}
-.modal-overlay.open{display:flex}
-.modal-box{background:var(--bg2);border:1px solid var(--bdr2);border-radius:10px;padding:20px 24px;max-width:520px;width:90%;max-height:70vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.5)}
-.modal-box h4{font-size:16px;font-weight:700;color:var(--tx);margin-bottom:4px}
-.modal-box .modal-src{font-size:12px;color:var(--cyn);margin-bottom:10px}
-.modal-box p{font-size:13.5px;color:var(--tx2);line-height:1.6;margin-bottom:0}
-.modal-box .modal-close{float:right;background:none;border:none;color:var(--tx3);font-size:18px;cursor:pointer;padding:0 4px;line-height:1}
-.modal-box .modal-close:hover{color:var(--red)}
-.card .scroll{overflow-y:auto;flex:1;min-height:0}
-.row{display:flex;gap:8px;min-height:0}
-.row.fill{flex:1;min-height:0}
-.col{display:flex;flex-direction:column;gap:8px;min-height:0}
-.kpi-row{display:flex;gap:8px;flex-shrink:0;margin-bottom:6px}
-.kpi{flex:1;background:var(--bg2);border:2px solid #3d5570;border-radius:6px;padding:8px 10px;position:relative}
-.kpi .label{font-size:12px;color:var(--tx2);margin-bottom:2px}
-.kpi .val{font-size:24px;font-weight:700;font-family:var(--mono);line-height:1.2}
-.kpi .chg{font-size:12px;margin-top:1px}
-.kpi .kpi-src{position:absolute;top:6px;right:8px;font-size:10px;color:var(--tx3);cursor:pointer;transition:.15s;padding:1px 5px;border-radius:2px;border:1px solid transparent}
-.kpi .kpi-src:hover{color:var(--cyn);border-color:var(--cyn)}
-.tbl-wrap{overflow:auto;flex:1;min-height:0}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{text-align:left;padding:5px 8px;border-bottom:2px solid var(--bdr);color:var(--tx2);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;position:sticky;top:0;background:var(--bg2);z-index:2}
-td{padding:4px 8px;border-bottom:1px solid #1e2a3811;white-space:nowrap}
-th.r,td.r{text-align:right}th.c,td.c{text-align:center}
-td.mono{font-family:var(--mono);font-size:13px}
-td.bold{font-weight:600}
-td.wrap{white-space:normal;max-width:200px;font-size:13px}
-.badge{display:inline-block;padding:1px 7px;border-radius:3px;font-size:12px;font-weight:600}
-.badge-ios{background:var(--amb2);color:var(--amb);border:1px solid #ffb34744}
-.badge-cold{background:var(--cyn2);color:var(--cyn);border:1px solid #22d3ee44}
-.badge-inter{background:var(--prp2);color:var(--prp);border:1px solid #a78bfa44}
-.badge-log{background:var(--blu2);color:var(--blu);border:1px solid #4ea8de44}
-.badge-multi{background:var(--grn2);color:var(--grn);border:1px solid #00d68f44}
-.badge-small{background:#f472b622;color:#f472b6;border:1px solid #f472b644}
-.badge-yes{background:var(--amb2);color:var(--amb);border:1px solid #ffb34744}
-.badge-no{background:var(--grn2);color:var(--grn);border:1px solid #00d68f44}
-.badge-deploy{background:var(--grn2);color:var(--grn);border:1px solid #00d68f44}
-.badge-fund{background:var(--blu2);color:var(--blu);border:1px solid #4ea8de44}
-.up{color:var(--grn);font-weight:700}.dn{color:var(--red);font-weight:700}.fl{color:var(--amb);font-weight:700}
-.grn{color:var(--grn)}.red{color:var(--red)}.amb{color:var(--amb)}.cyn{color:var(--cyn)}.blu{color:var(--blu)}.prp{color:var(--prp)}
-.bar-row{display:flex;align-items:center;gap:6px;margin-bottom:5px}
-.bar-label{font-size:12.5px;color:var(--tx2);width:95px;text-align:right;flex-shrink:0}
-.bar-track{flex:1;height:16px;background:var(--bdr);border-radius:3px;overflow:hidden}
-.bar-fill{height:100%;border-radius:3px;transition:width .6s}
-.bar-val{font-size:12.5px;font-family:var(--mono);color:var(--tx);width:56px}
-.ticker-bar{background:var(--bg);border:1px solid var(--bdr);border-radius:4px;padding:5px 10px;margin-bottom:6px;height:28px;position:relative;cursor:pointer;overflow:hidden}
-.ticker-text{position:absolute;white-space:nowrap;font-size:13.5px;color:var(--cyn);font-weight:500;top:5px;left:10px;transition:opacity .4s}
-.news-list{overflow-y:auto;flex:1;min-height:0;border:1px solid var(--bdr);border-radius:4px;background:var(--bg)}
-.news-item{display:flex;align-items:center;gap:6px;padding:5px 10px;border-bottom:1px solid var(--bdr);font-size:13px}
-.news-item:last-child{border-bottom:none}
-.news-item .pill{font-size:11px;padding:1px 6px;border-radius:3px;font-weight:600;flex-shrink:0}
-.news-item .src{color:var(--tx3);font-size:11px;margin-left:auto;flex-shrink:0}
-.news-item .del{cursor:pointer;color:var(--tx3);margin-left:4px;font-size:13px;flex-shrink:0}
-.news-item .del:hover{color:var(--red)}
-.news-btns{display:flex;gap:6px;margin-bottom:6px;flex-shrink:0}
-.news-btns button{background:var(--bg2);border:1px solid var(--bdr);color:var(--tx);font:inherit;font-size:12px;padding:4px 12px;border-radius:4px;cursor:pointer}
-.news-btns button:hover{border-color:var(--cyn);color:var(--cyn)}
-#add-form{display:none;margin-bottom:6px;flex-shrink:0}
-#add-form.open{display:flex;gap:6px;align-items:center}
-#add-form input{background:var(--bg);border:1px solid var(--bdr);color:var(--tx);font:inherit;font-size:13px;padding:4px 8px;border-radius:3px;flex:1}
-#add-form button{background:var(--cyn);color:var(--bg);border:none;font:inherit;font-size:12px;padding:4px 10px;border-radius:3px;cursor:pointer;font-weight:600}
-.commentary{font-size:13.5px;color:var(--tx2);line-height:1.5;overflow-y:auto;flex:1;min-height:0}
-.commentary strong{color:var(--tx);font-weight:600}
-.commentary ul{margin:4px 0 4px 14px;list-style:disc}
-.commentary li{margin-bottom:2px}
-.sec-hdr{flex-shrink:0;margin-bottom:4px;display:flex;align-items:baseline;gap:12px}
-.sec-hdr h2{font-size:19px;font-weight:700;letter-spacing:-.01em}
-.sec-hdr p{font-size:13px;color:var(--tx2)}
-.footer{flex-shrink:0;background:var(--bg2);border-top:1px solid var(--bdr);padding:3px 20px;display:flex;justify-content:space-between;font-size:11px;color:var(--tx3)}
-td a{color:var(--cyn);text-decoration:none;border-bottom:1px dotted var(--cyn);transition:.15s}
-td a:hover{color:var(--amb);border-bottom-color:var(--amb)}
-tr.past td{opacity:.55}
-tr.past td:first-child::after{content:'';display:none}
-.badge-past{background:#4a5a6e33;color:#7a8a9e;border:1px solid #4a5a6e66;font-size:10px;padding:1px 5px;border-radius:3px;margin-left:4px;font-weight:600;vertical-align:middle}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; background: var(--bg-primary); color: var(--text-primary); font-family: var(--font-sans); font-size: 15px; }
+.header { display: flex; align-items: center; justify-content: space-between; padding: 10px 24px; background: var(--bg-secondary); border-bottom: 1px solid var(--border-color); height: 52px; }
+.header-left { display: flex; align-items: center; gap: 14px; }
+.logo-mark { width: 8px; height: 28px; background: var(--accent-amber); border-radius: 2px; }
+.header-title { font-family: var(--font-mono); font-size: 17px; font-weight: 700; color: var(--accent-amber); letter-spacing: 0.5px; }
+.header-subtitle { font-size: 13px; color: var(--text-muted); font-weight: 400; margin-left: 6px; }
+.header-right { display: flex; align-items: center; gap: 16px; font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+.pulse-dot { width: 8px; height: 8px; background: var(--accent-green); border-radius: 50%; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+.ticker-bar { background: var(--kpi-bg); border-bottom: 1px solid var(--border-color); overflow: hidden; height: 32px; display: flex; align-items: center; }
+.ticker-label { background: var(--accent-amber); color: var(--bg-primary); font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 2px 10px; white-space: nowrap; z-index: 2; flex-shrink: 0; }
+.ticker-track { display: flex; animation: scroll-ticker 90s linear infinite; white-space: nowrap; }
+.ticker-item { font-family: var(--font-mono); font-size: 12.5px; color: var(--text-secondary); padding: 0 28px; white-space: nowrap; }
+.ticker-item .up { color: var(--accent-green); }
+.ticker-item .down { color: var(--accent-red); }
+.ticker-item .neutral { color: var(--accent-amber); }
+.ticker-item .tdate { font-size: 10px; color: #445566; }
+@keyframes scroll-ticker { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+.tab-bar { display: flex; background: var(--bg-secondary); border-bottom: 2px solid var(--border-color); padding: 0 16px; gap: 2px; }
+.tab-btn { font-family: var(--font-mono); font-size: 13.5px; font-weight: 600; padding: 10px 18px; background: transparent; color: var(--text-muted); border: none; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.2s; white-space: nowrap; }
+.tab-btn:hover { color: var(--text-secondary); }
+.tab-btn.active { color: var(--accent-amber); border-bottom-color: var(--accent-amber); }
+.main-content { height: calc(100vh - 52px - 32px - 44px); overflow: hidden; }
+.tab-panel { display: none; height: 100%; overflow-y: auto; padding: 18px 20px 30px; }
+.tab-panel.active { display: block; }
+.tab-panel::-webkit-scrollbar { width: 6px; }
+.tab-panel::-webkit-scrollbar-track { background: var(--bg-primary); }
+.tab-panel::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+.kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.kpi-tile { background: var(--kpi-bg); border: 1px solid var(--border-color); border-radius: 6px; padding: 14px 16px; }
+.kpi-tile:hover { border-color: var(--border-bright); }
+.kpi-label { font-size: 11.5px; font-family: var(--font-mono); color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; }
+.kpi-value { font-size: 24px; font-weight: 700; font-family: var(--font-mono); color: var(--text-primary); }
+.kpi-change { font-size: 12px; font-family: var(--font-mono); margin-top: 4px; }
+.kpi-change.up { color: var(--accent-green); }
+.kpi-change.down { color: var(--accent-red); }
+.kpi-change.neutral { color: var(--accent-amber); }
+.kpi-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+.kpi-source { font-size: 10px; color: var(--text-muted); cursor: pointer; }
+.kpi-source:hover { color: var(--accent-amber); text-decoration: underline; }
+.kpi-date { font-size: 10px; color: #445566; font-family: var(--font-mono); font-style: italic; }
+.panel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; margin-bottom: 18px; }
+.panel-grid.full { grid-template-columns: 1fr; }
+.card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; }
+.card:hover { border-color: var(--border-bright); }
+.card-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border-color); cursor: pointer; user-select: none; }
+.card-title { font-family: var(--font-mono); font-size: 14px; font-weight: 600; color: var(--accent-amber); }
+.card-actions { display: flex; align-items: center; gap: 10px; }
+.card-toggle { font-family: var(--font-mono); font-size: 18px; color: var(--text-muted); cursor: pointer; line-height: 1; width: 22px; text-align: center; }
+.card-toggle:hover { color: var(--text-primary); }
+.card-info-btn { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 4px; padding: 2px 8px; cursor: pointer; }
+.card-info-btn:hover { color: var(--accent-amber); border-color: var(--accent-amber-dim); }
+.card-body { padding: 16px; max-height: 420px; overflow-y: auto; }
+.card-body::-webkit-scrollbar { width: 4px; }
+.card-body::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 2px; }
+.card-body.collapsed { display: none; }
+.card-date { font-size: 10px; color: #445566; font-family: var(--font-mono); font-style: italic; padding: 6px 16px 0; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table th { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border-color); position: sticky; top: 0; background: var(--bg-card); }
+.data-table td { padding: 9px 10px; border-bottom: 1px solid rgba(42,58,78,0.4); color: var(--text-primary); font-size: 13.5px; }
+.data-table tr:hover td { background: var(--bg-card-hover); }
+.chart-container { position: relative; width: 100%; height: 260px; }
+.chart-container canvas { width: 100% !important; height: 100% !important; }
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 100; align-items: center; justify-content: center; }
+.modal-overlay.active { display: flex; }
+.modal-box { background: var(--bg-card); border: 1px solid var(--border-bright); border-radius: 10px; max-width: 520px; width: 90%; padding: 24px; max-height: 70vh; overflow-y: auto; }
+.modal-title { font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--accent-amber); margin-bottom: 12px; }
+.modal-text { font-size: 13.5px; color: var(--text-secondary); line-height: 1.65; }
+.modal-close { float: right; font-size: 20px; color: var(--text-muted); cursor: pointer; background: none; border: none; }
+.modal-close:hover { color: var(--text-primary); }
+.section-label { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; padding-left: 4px; }
+.tag { display: inline-block; font-family: var(--font-mono); font-size: 10.5px; padding: 2px 7px; border-radius: 3px; font-weight: 600; }
+.tag-logistics { background: rgba(52,152,219,0.2); color: var(--accent-blue); }
+.tag-cold { background: rgba(26,188,156,0.2); color: var(--accent-cyan); }
+.tag-ios { background: rgba(155,89,182,0.2); color: var(--accent-purple); }
+.tag-intermodal { background: rgba(240,160,48,0.2); color: var(--accent-amber); }
+.tag-past { background: rgba(85,102,119,0.3); color: var(--text-muted); }
+.event-past { opacity: 0.5; }
+.three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.metric-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(42,58,78,0.3); font-size: 13.5px; }
+.metric-row:last-child { border-bottom: none; }
+.metric-label { color: var(--text-secondary); }
+.metric-value { font-family: var(--font-mono); font-weight: 600; }
+.metric-date { font-size: 10px; color: #445566; font-family: var(--font-mono); font-style: italic; }
+@media (max-width: 1100px) { .panel-grid { grid-template-columns: 1fr; } .three-col { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
-<div class="shell">
 <div class="header">
-  <div class="header-top">
-    <div style="display:flex;align-items:baseline;gap:0">
-      <h1><span class="dot"></span> CRE Industrial Market Monitor <span style="font-size:12px;font-weight:400;color:var(--tx3);margin-left:4px">v2</span></h1>
-      <span class="sub">Logistics · Cold Storage · IOS · Intermodal — U.S.</span>
-    </div>
-    <div class="ts">Last Refreshed<span id="clock"></span></div>
+  <div class="header-left">
+    <div class="logo-mark"></div>
+    <span class="header-title">CRE INDUSTRIAL MARKET MONITOR</span>
+    <span class="header-subtitle">US Logistics · Cold Storage · IOS · Intermodal</span>
   </div>
-  <div class="tabs">
-    <button class="tab active" onclick="sw('txn',this)">Transactions</button>
-    <button class="tab" onclick="sw('debt',this)">Debt & Leverage</button>
-    <button class="tab" onclick="sw('reits',this)">REITs & Public Mkts</button>
-    <button class="tab" onclick="sw('flows',this)">Capital Flows</button>
-    <button class="tab" onclick="sw('rents',this)">Rents & Fundamentals</button>
-    <button class="tab" onclick="sw('events',this)">Upcoming Events</button>
+  <div class="header-right">
+    <div class="pulse-dot"></div>
+    <span id="clock"></span>
+    <span>DATA AS OF Q1 2026</span>
   </div>
 </div>
-<div class="pages">
+<div class="ticker-bar">
+  <div class="ticker-label">MARKET</div>
+  <div class="ticker-track" id="tickerTrack"></div>
+</div>
+<div class="tab-bar" id="tabBar">
+  <button class="tab-btn active" data-tab="transactions">Transactions & Valuations</button>
+  <button class="tab-btn" data-tab="debt">Debt & Leverage</button>
+  <button class="tab-btn" data-tab="reits">REITs & Public Markets</button>
+  <button class="tab-btn" data-tab="flows">Capital Flows</button>
+  <button class="tab-btn" data-tab="rents">Rents & Fundamentals</button>
+  <button class="tab-btn" data-tab="events">Upcoming Events</button>
+</div>
+<div class="main-content">
 
-<!-- TAB 1: TRANSACTIONS -->
-<div class="pg active" id="pg-txn">
-  <div class="sec-hdr"><h2>Transactions & Valuations</h2><p>Q1 2026 — Logistics, Cold Storage, IOS, Intermodal</p></div>
+<!-- TAB 1 -->
+<div class="tab-panel active" id="tab-transactions">
   <div class="kpi-row">
-    <div class="kpi"><span class="kpi-src" onclick="showInfo('kpi_vol')">Source?</span><div class="label">Q4 '25 Ind. Volume</div><div class="val cyn">$24.8B</div><div class="chg grn">▲ +22% QoQ</div></div>
-    <div class="kpi"><span class="kpi-src" onclick="showInfo('kpi_ytd')">Source?</span><div class="label">YTD 2026 Vol. (Est.)</div><div class="val blu">$28.4B</div><div class="chg grn">▲ +18% YoY</div></div>
-    <div class="kpi"><span class="kpi-src" onclick="showInfo('kpi_logcap')">Source?</span><div class="label">Avg Cap (Logistics)</div><div class="val grn">5.15%</div><div class="chg grn">▼ -15 bps QoQ</div></div>
-    <div class="kpi"><span class="kpi-src" onclick="showInfo('kpi_ioscap')">Source?</span><div class="label">IOS Cap Rate</div><div class="val amb">4.90%</div><div class="chg grn">▼ -20 bps QoQ</div></div>
+    <div class="kpi-tile">
+      <div class="kpi-label">Logistics Cap Rate</div>
+      <div class="kpi-value">5.25%</div>
+      <div class="kpi-change up">▲ 15 bps YoY</div>
+      <div class="kpi-meta">
+        <div class="kpi-source" onclick="showModal('Cap Rate Source','MSCI RCA / Green Street Q1 2026. Reflects Class A institutional-grade logistics assets in primary US markets.')">Source: MSCI RCA</div>
+        <div class="kpi-date">Mar 31, 2026</div>
+      </div>
+    </div>
+    <div class="kpi-tile">
+      <div class="kpi-label">Cold Storage Cap Rate</div>
+      <div class="kpi-value">5.75%</div>
+      <div class="kpi-change neutral">— flat QoQ</div>
+      <div class="kpi-meta">
+        <div class="kpi-source" onclick="showModal('Cold Storage','Green Street / CBRE Q1 2026. Purpose-built cold storage, weighted avg across primary markets.')">Source: Green Street</div>
+        <div class="kpi-date">Mar 31, 2026</div>
+      </div>
+    </div>
+    <div class="kpi-tile">
+      <div class="kpi-label">IOS Cap Rate</div>
+      <div class="kpi-value">5.50%</div>
+      <div class="kpi-change down">▼ 10 bps QoQ</div>
+      <div class="kpi-meta">
+        <div class="kpi-source" onclick="showModal('IOS Cap Rate','CBRE / JLL estimates. IOS remains thinly traded; cap rates reflect recent portfolio transactions.')">Source: CBRE / JLL</div>
+        <div class="kpi-date">Mar 31, 2026</div>
+      </div>
+    </div>
+    <div class="kpi-tile">
+      <div class="kpi-label">US Ind. Txn Vol (TTM)</div>
+      <div class="kpi-value">$62.4B</div>
+      <div class="kpi-change up">▲ 8% vs prior TTM</div>
+      <div class="kpi-meta">
+        <div class="kpi-source" onclick="showModal('Transaction Volume','MSCI RCA trailing 12-month US industrial transaction volume through Q1 2026.')">Source: MSCI RCA</div>
+        <div class="kpi-date">Mar 31, 2026</div>
+      </div>
+    </div>
+    <div class="kpi-tile">
+      <div class="kpi-label">10-Yr Treasury</div>
+      <div class="kpi-value">4.28%</div>
+      <div class="kpi-change neutral">as of latest</div>
+      <div class="kpi-meta">
+        <div class="kpi-source">Source: US Treasury</div>
+        <div class="kpi-date">Apr 4, 2026</div>
+      </div>
+    </div>
+    <div class="kpi-tile">
+      <div class="kpi-label">SOFR (Overnight)</div>
+      <div class="kpi-value">4.31%</div>
+      <div class="kpi-change neutral">Fed holds</div>
+      <div class="kpi-meta">
+        <div class="kpi-source">Source: NY Fed</div>
+        <div class="kpi-date">Apr 4, 2026</div>
+      </div>
+    </div>
   </div>
-  <div class="row fill" style="gap:8px">
-    <div class="col" style="flex:3">
-      <div class="card" style="flex:0 0 auto">
-        <div class="card-hdr"><h3>Cap Rate Benchmarks by Sector</h3><span class="src-link" onclick="showInfo('caprates')">Source?</span><span class="info-link" onclick="showInfo('caprates')">ⓘ Info</span></div>
-        <div class="tbl-wrap"><table>
-          <thead><tr><th>Sector</th><th class="r">Cap Rate</th><th class="r">$/SF</th><th class="c">Trend</th><th>Notes</th></tr></thead>
+
+  <div class="panel-grid full">
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)">
+        <span class="card-title">NOTABLE TRANSACTIONS — LOGISTICS, COLD STORAGE, IOS, INTERMODAL</span>
+        <div class="card-actions">
+          <button class="card-info-btn" onclick="event.stopPropagation(); showModal('Notable Transactions','Curated institutional-grade transactions >$50M. Sources: MSCI RCA, CoStar, CBRE, JLL, PERE, company announcements.')">Info</button>
+          <span class="card-toggle">−</span>
+        </div>
+      </div>
+      <div class="card-date">Compiled: Apr 4, 2026 · Sources: MSCI RCA, CoStar, CBRE, JLL, PERE</div>
+      <div class="card-body" style="max-height:520px;">
+        <table class="data-table" id="txnTable">
+          <thead><tr><th>Close Date</th><th>Property / Portfolio</th><th>Type</th><th>Market</th><th>SF</th><th>Price</th><th>$/SF</th><th>Cap Rate</th><th>Buyer</th><th>Seller</th></tr></thead>
+          <tbody id="txnBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel-grid">
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)">
+        <span class="card-title">CAP RATE TREND BY SECTOR</span>
+        <div class="card-actions"><span class="card-toggle">−</span></div>
+      </div>
+      <div class="card-date">Q1 2024 – Q1 2026 · Source: MSCI RCA, Green Street, CBRE</div>
+      <div class="card-body"><div class="chart-container"><canvas id="chartCapRates"></canvas></div></div>
+    </div>
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)">
+        <span class="card-title">QUARTERLY TRANSACTION VOLUME ($B)</span>
+        <div class="card-actions"><span class="card-toggle">−</span></div>
+      </div>
+      <div class="card-date">Q1 2024 – Q1 2026 · Source: MSCI RCA</div>
+      <div class="card-body"><div class="chart-container"><canvas id="chartTxnVol"></canvas></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 2 -->
+<div class="tab-panel" id="tab-debt">
+  <div class="kpi-row">
+    <div class="kpi-tile">
+      <div class="kpi-label">SOFR</div><div class="kpi-value">4.31%</div><div class="kpi-change neutral">Fed holds</div>
+      <div class="kpi-meta"><div class="kpi-source">Source: NY Fed</div><div class="kpi-date">Apr 4, 2026</div></div>
+    </div>
+    <div class="kpi-tile">
+      <div class="kpi-label">Avg Ind. Loan Spread</div><div class="kpi-value">S+185</div><div class="kpi-change down">▼ 10 bps QoQ</div>
+      <div class="kpi-meta"><div class="kpi-source" onclick="showModal('Loan Spreads','Average spread over SOFR for institutional industrial loans, Class A logistics. Source: CBRE Lending, Trepp.')">Source: CBRE / Trepp</div><div class="kpi-date">Mar 31, 2026</div></div>
+    </div>
+    <div class="kpi-tile">
+      <div class="kpi-label">Avg LTV (New Orig.)</div><div class="kpi-value">58%</div><div class="kpi-change neutral">stable</div>
+      <div class="kpi-meta"><div class="kpi-source">Source: Trepp / MBA</div><div class="kpi-date">Q1 2026</div></div>
+    </div>
+    <div class="kpi-tile">
+      <div class="kpi-label">CMBS Special Servicing</div><div class="kpi-value">2.8%</div><div class="kpi-change up">▲ vs 2.4% prior Q</div>
+      <div class="kpi-meta"><div class="kpi-source" onclick="showModal('CMBS Distress','Industrial CMBS special servicing rate, Trepp Q1 2026. Uptick driven by older vintage suburban assets.')">Source: Trepp</div><div class="kpi-date">Mar 2026</div></div>
+    </div>
+    <div class="kpi-tile">
+      <div class="kpi-label">Avg DSCR (Industrial)</div><div class="kpi-value">1.55x</div><div class="kpi-change up">▲ from 1.48x</div>
+      <div class="kpi-meta"><div class="kpi-source">Source: Trepp</div><div class="kpi-date">Q1 2026</div></div>
+    </div>
+  </div>
+  <div class="panel-grid">
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)"><span class="card-title">LENDER SPREADS BY TYPE (bps over SOFR)</span><div class="card-actions"><span class="card-toggle">−</span></div></div>
+      <div class="card-date">As of: Q1 2026 · Source: CBRE Lending, Trepp, MBA</div>
+      <div class="card-body"><div class="chart-container"><canvas id="chartSpreads"></canvas></div></div>
+    </div>
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)"><span class="card-title">INDUSTRIAL CMBS MATURITY WALL ($B)</span><div class="card-actions"><span class="card-toggle">−</span></div></div>
+      <div class="card-date">As of: Mar 2026 · Source: Trepp</div>
+      <div class="card-body"><div class="chart-container"><canvas id="chartMaturity"></canvas></div></div>
+    </div>
+  </div>
+  <div class="panel-grid">
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)"><span class="card-title">LEVERAGE & UNDERWRITING SNAPSHOT</span><div class="card-actions"><span class="card-toggle">−</span></div></div>
+      <div class="card-date">As of: Q1 2026 · Source: CBRE Lending, Trepp, MBA, lender surveys</div>
+      <div class="card-body">
+        <div class="metric-row"><span class="metric-label">Life Co — Logistics</span><span class="metric-value">S+155 · 55% LTV · 1.60x DSCR</span></div>
+        <div class="metric-row"><span class="metric-label">Bank — Logistics</span><span class="metric-value">S+175 · 60% LTV · 1.50x DSCR</span></div>
+        <div class="metric-row"><span class="metric-label">CMBS — Industrial</span><span class="metric-value">S+195 · 62% LTV · 1.40x DSCR</span></div>
+        <div class="metric-row"><span class="metric-label">Debt Fund — Value-Add</span><span class="metric-value">S+325 · 70% LTV · 1.25x DSCR</span></div>
+        <div class="metric-row"><span class="metric-label">Bridge — IOS / Specialty</span><span class="metric-value">S+400 · 65% LTC · 1.20x DSCR</span></div>
+        <div class="metric-row"><span class="metric-label">Construction — BTS Logistics</span><span class="metric-value">S+350 · 60% LTC · N/A (pre-lease)</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 3 -->
+<div class="tab-panel" id="tab-reits">
+  <div class="kpi-row">
+    <div class="kpi-tile">
+      <div class="kpi-label">FTSE NAREIT Industrial</div><div class="kpi-value">+4.2% YTD</div><div class="kpi-change up">outperforming All-Equity REIT</div>
+      <div class="kpi-meta"><div class="kpi-source">Source: FTSE NAREIT</div><div class="kpi-date">Apr 4, 2026</div></div>
+    </div>
+    <div class="kpi-tile">
+      <div class="kpi-label">S&P 500</div><div class="kpi-value">5,680</div><div class="kpi-change neutral">as of latest</div>
+      <div class="kpi-meta"><div class="kpi-source">Source: Bloomberg</div><div class="kpi-date">Apr 4, 2026</div></div>
+    </div>
+    <div class="kpi-tile">
+      <div class="kpi-label">PLD Implied Cap Rate</div><div class="kpi-value">4.6%</div><div class="kpi-change neutral">P/NAV: 0.92x</div>
+      <div class="kpi-meta"><div class="kpi-source">Source: Green Street</div><div class="kpi-date">Mar 31, 2026</div></div>
+    </div>
+    <div class="kpi-tile">
+      <div class="kpi-label">REXR Implied Cap Rate</div><div class="kpi-value">5.1%</div><div class="kpi-change neutral">P/NAV: 0.85x</div>
+      <div class="kpi-meta"><div class="kpi-source">Source: Green Street</div><div class="kpi-date">Mar 31, 2026</div></div>
+    </div>
+  </div>
+  <div class="panel-grid full">
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)">
+        <span class="card-title">INDUSTRIAL REIT COMPS</span>
+        <div class="card-actions">
+          <button class="card-info-btn" onclick="event.stopPropagation(); showModal('REIT Comps','Industrial-focused public REITs. Data: Green Street, Bloomberg, company filings.')">Info</button>
+          <span class="card-toggle">−</span>
+        </div>
+      </div>
+      <div class="card-date">Pricing: Apr 4, 2026 · Fundamentals: Q4 2025 earnings · NAV: Green Street Mar 2026</div>
+      <div class="card-body">
+        <table class="data-table">
+          <thead><tr><th>Ticker</th><th>Name</th><th>Mkt Cap</th><th>Price</th><th>Div Yield</th><th>P/FFO</th><th>P/NAV</th><th>Implied Cap</th><th>FFO Growth</th><th>Occ %</th></tr></thead>
           <tbody>
-            <tr><td><span class="badge badge-ios">IOS</span></td><td class="r mono bold">5.50–6.20%</td><td class="r mono">$5.5–7.5M/ac</td><td class="c grn">▼</td><td class="wrap">Institutional capital flooding in; zoning scarcity</td></tr>
-            <tr><td><span class="badge badge-cold">Cold Storage</span></td><td class="r mono bold">5.50–6.25%</td><td class="r mono">$300–380</td><td class="c grn">▼</td><td class="wrap">Lineage IPO re-rated sector; supply gap</td></tr>
-            <tr><td><span class="badge badge-inter">Intermodal</span></td><td class="r mono bold">4.70–5.20%</td><td class="r mono">$180–250</td><td class="c amb">◆</td><td class="wrap">Class I rail premium; nearshoring tailwind</td></tr>
-            <tr><td><span class="badge badge-log">Bulk Logistics</span></td><td class="r mono bold">4.85–5.25%</td><td class="r mono">$150–220</td><td class="c amb">◆</td><td class="wrap">Tightest caps; Sun Belt vacancy rising</td></tr>
-            <tr><td><span class="badge badge-multi">Multi-Tenant</span></td><td class="r mono bold">5.50–6.50%</td><td class="r mono">$120–180</td><td class="c red">▲</td><td class="wrap">Limited instit. bid below $50M</td></tr>
-            <tr><td><span class="badge badge-small">Small Bay</span></td><td class="r mono bold">5.00–5.75%</td><td class="r mono">$160–250</td><td class="c grn">▼</td><td class="wrap">97%+ occ; last-mile proxy</td></tr>
+            <tr><td style="color:var(--accent-amber)">PLD</td><td>Prologis</td><td>$112B</td><td>$126</td><td>3.1%</td><td>22.4x</td><td>0.92x</td><td>4.6%</td><td>+7.5%</td><td>96.8%</td></tr>
+            <tr><td style="color:var(--accent-amber)">REXR</td><td>Rexford Industrial</td><td>$10.2B</td><td>$48</td><td>3.5%</td><td>18.1x</td><td>0.85x</td><td>5.1%</td><td>+5.2%</td><td>97.1%</td></tr>
+            <tr><td style="color:var(--accent-amber)">STAG</td><td>STAG Industrial</td><td>$6.8B</td><td>$38</td><td>4.0%</td><td>14.8x</td><td>0.95x</td><td>6.2%</td><td>+3.8%</td><td>97.5%</td></tr>
+            <tr><td style="color:var(--accent-amber)">FR</td><td>First Industrial</td><td>$7.4B</td><td>$52</td><td>2.8%</td><td>20.2x</td><td>0.90x</td><td>5.0%</td><td>+6.1%</td><td>97.0%</td></tr>
+            <tr><td style="color:var(--accent-amber)">EGP</td><td>EastGroup Properties</td><td>$7.1B</td><td>$168</td><td>2.9%</td><td>21.0x</td><td>0.93x</td><td>4.9%</td><td>+6.8%</td><td>96.5%</td></tr>
+            <tr><td style="color:var(--accent-amber)">COLD</td><td>Americold Realty</td><td>$6.5B</td><td>$24</td><td>3.8%</td><td>28.5x</td><td>0.78x</td><td>6.0%</td><td>+2.1%</td><td>82.4%</td></tr>
+            <tr><td style="color:var(--accent-amber)">LXP</td><td>LXP Industrial Trust</td><td>$3.2B</td><td>$10</td><td>5.2%</td><td>12.5x</td><td>0.82x</td><td>6.5%</td><td>+1.5%</td><td>99.0%</td></tr>
           </tbody>
-        </table></div>
+        </table>
       </div>
-      <div class="card" style="flex:1;min-height:0">
-        <div class="card-hdr"><h3>Notable Transactions</h3><span class="src-link" onclick="showInfo('txns')">Source?</span><span class="info-link" onclick="showInfo('txns')">ⓘ Info</span></div>
-        <div class="tbl-wrap scroll"><table>
-          <thead><tr><th>Date</th><th>Property</th><th>Sector</th><th>Market</th><th class="r">Price</th><th class="r">$/SF</th><th class="r">Cap</th><th>Buyer</th><th>Seller</th></tr></thead>
+    </div>
+  </div>
+  <div class="panel-grid">
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)"><span class="card-title">FFO GROWTH BY REIT (YoY %)</span><div class="card-actions"><span class="card-toggle">−</span></div></div>
+      <div class="card-date">Q4 2025 earnings · Source: Company filings, Bloomberg</div>
+      <div class="card-body"><div class="chart-container"><canvas id="chartFFO"></canvas></div></div>
+    </div>
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)"><span class="card-title">DIVIDEND YIELD VS IMPLIED CAP RATE</span><div class="card-actions"><span class="card-toggle">−</span></div></div>
+      <div class="card-date">Pricing: Apr 4, 2026 · NAV: Green Street Mar 2026</div>
+      <div class="card-body"><div class="chart-container"><canvas id="chartYieldCap"></canvas></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 4 -->
+<div class="tab-panel" id="tab-flows">
+  <div class="kpi-row">
+    <div class="kpi-tile">
+      <div class="kpi-label">Industrial Dry Powder</div><div class="kpi-value">$48B</div><div class="kpi-change neutral">global est.</div>
+      <div class="kpi-meta"><div class="kpi-source" onclick="showModal('Dry Powder','Preqin estimate of undeployed capital in industrial/logistics-focused closed-end funds globally.')">Source: Preqin</div><div class="kpi-date">Dec 31, 2025</div></div>
+    </div>
+    <div class="kpi-tile">
+      <div class="kpi-label">BREIT Net Flows (Q1)</div><div class="kpi-value">-$0.8B</div><div class="kpi-change down">net redemptions</div>
+      <div class="kpi-meta"><div class="kpi-source" onclick="showModal('BREIT Flows','Blackstone Real Estate Income Trust quarterly net flows. Source: Stanger, company filings.')">Source: Stanger</div><div class="kpi-date">Mar 31, 2026</div></div>
+    </div>
+    <div class="kpi-tile">
+      <div class="kpi-label">ODCE Industrial Alloc.</div><div class="kpi-value">31.2%</div><div class="kpi-change up">▲ from 29.8%</div>
+      <div class="kpi-meta"><div class="kpi-source" onclick="showModal('ODCE Allocation','NCREIF ODCE index industrial allocation as % of total NPI.')">Source: NCREIF</div><div class="kpi-date">Q4 2025</div></div>
+    </div>
+    <div class="kpi-tile">
+      <div class="kpi-label">Funds Closed (TTM)</div><div class="kpi-value">22</div><div class="kpi-change neutral">industrial/logistics focus</div>
+      <div class="kpi-meta"><div class="kpi-source">Source: Preqin / PERE</div><div class="kpi-date">Mar 2026</div></div>
+    </div>
+  </div>
+  <div class="panel-grid">
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)"><span class="card-title">BREIT NET FLOWS (QUARTERLY $B)</span><div class="card-actions"><span class="card-toggle">−</span></div></div>
+      <div class="card-date">Q1 2024 – Q1 2026 · Source: Stanger, Blackstone filings</div>
+      <div class="card-body"><div class="chart-container"><canvas id="chartBreit"></canvas></div></div>
+    </div>
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)"><span class="card-title">INDUSTRIAL DRY POWDER BY VINTAGE ($B)</span><div class="card-actions"><span class="card-toggle">−</span></div></div>
+      <div class="card-date">2020 – 2025 · Source: Preqin</div>
+      <div class="card-body"><div class="chart-container"><canvas id="chartDryPowder"></canvas></div></div>
+    </div>
+  </div>
+  <div class="panel-grid full">
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)"><span class="card-title">RECENT FUND CLOSINGS & CAPITAL RAISES</span><div class="card-actions"><span class="card-toggle">−</span></div></div>
+      <div class="card-date">Compiled: Apr 4, 2026 · Sources: Preqin, PERE, company announcements</div>
+      <div class="card-body">
+        <table class="data-table">
+          <thead><tr><th>Fund / Vehicle</th><th>Manager</th><th>Strategy</th><th>Target</th><th>Final Close</th><th>Status</th><th>Date</th></tr></thead>
           <tbody>
-            <tr><td>Mar 26</td><td class="bold">Amazon Last-Mile (12)</td><td><span class="badge badge-log">Log</span></td><td>Multi</td><td class="r mono bold">$1.26B</td><td class="r mono">$300</td><td class="r mono">5.10%</td><td>BX BREIT</td><td>Clarion Ptnrs</td></tr>
-            <tr><td>Mar 26</td><td class="bold">Lineage Cold – Dallas</td><td><span class="badge badge-cold">Cold</span></td><td>DFW</td><td class="r mono bold">$204M</td><td class="r mono">$300</td><td class="r mono">5.75%</td><td>KKR RE</td><td>Lineage (S/LB)</td></tr>
-            <tr><td>Feb 26</td><td class="bold">IOS Yard Portfolio NJ/PA</td><td><span class="badge badge-ios">IOS</span></td><td>NY/NJ</td><td class="r mono bold">$315M</td><td class="r mono">$7.5M/ac</td><td class="r mono">4.85%</td><td>Zenith IOS</td><td>Pvt Family Off.</td></tr>
-            <tr><td>Feb 26</td><td class="bold">UP Intermodal – Joliet</td><td><span class="badge badge-inter">Inter</span></td><td>Chicago</td><td class="r mono bold">$253M</td><td class="r mono">$230</td><td class="r mono">5.40%</td><td>GLP Cap</td><td>Brookfield AM</td></tr>
-            <tr><td>Feb 26</td><td class="bold">Americold Expansion</td><td><span class="badge badge-cold">Cold</span></td><td>Atlanta</td><td class="r mono bold">$147M</td><td class="r mono">$350</td><td class="r mono">5.90%</td><td>Ares Mgmt</td><td>Developer (BTS)</td></tr>
-            <tr><td>Jan 26</td><td class="bold">BNSF Rail Campus</td><td><span class="badge badge-inter">Inter</span></td><td>KC</td><td class="r mono bold">$504M</td><td class="r mono">$180</td><td class="r mono">5.55%</td><td>Prologis</td><td>NorthPoint Dev</td></tr>
-            <tr><td>Jan 26</td><td class="bold">IOS Container – Savannah</td><td><span class="badge badge-ios">IOS</span></td><td>Savannah</td><td class="r mono bold">$168M</td><td class="r mono">$6.0M/ac</td><td class="r mono">4.95%</td><td>EquityClear</td><td>STAG Ind.</td></tr>
-            <tr><td>Jan 26</td><td class="bold">Mega-Box Distro</td><td><span class="badge badge-log">Log</span></td><td>IE</td><td class="r mono bold">$370M</td><td class="r mono">$200</td><td class="r mono">4.70%</td><td>CPPIB</td><td>Link Log (BX)</td></tr>
-            <tr><td>Dec 25</td><td class="bold">Pref Freezer (6 assets)</td><td><span class="badge badge-cold">Cold</span></td><td>Multi</td><td class="r mono bold">$663M</td><td class="r mono">$340</td><td class="r mono">5.65%</td><td>Macquarie</td><td>Pref Freezer Svcs</td></tr>
-            <tr><td>Dec 25</td><td class="bold">Port Logistics – Norfolk</td><td><span class="badge badge-log">Log</span></td><td>Hampton</td><td class="r mono bold">$576M</td><td class="r mono">$180</td><td class="r mono">5.25%</td><td>Oxford Prop</td><td>EQT Exeter</td></tr>
+            <tr><td>Prologis Targeted US Logistics Fund</td><td>Prologis</td><td>Core</td><td>$3.5B</td><td>$3.5B</td><td style="color:var(--accent-green)">Closed</td><td class="metric-date">Jan 2026</td></tr>
+            <tr><td>Blackstone Logistics Partners III</td><td>Blackstone</td><td>Value-Add</td><td>$4.0B</td><td>$4.8B</td><td style="color:var(--accent-green)">Closed</td><td class="metric-date">Dec 2025</td></tr>
+            <tr><td>GLP Capital Partners VI</td><td>GLP</td><td>Core-Plus</td><td>$3.2B</td><td>—</td><td style="color:var(--accent-amber)">Raising</td><td class="metric-date">In mkt</td></tr>
+            <tr><td>Ares Industrial Core Fund</td><td>Ares</td><td>Core</td><td>$2.0B</td><td>—</td><td style="color:var(--accent-amber)">Raising</td><td class="metric-date">In mkt</td></tr>
+            <tr><td>Brookfield Logistics Fund II</td><td>Brookfield</td><td>Value-Add</td><td>$2.5B</td><td>$2.8B</td><td style="color:var(--accent-green)">Closed</td><td class="metric-date">Nov 2025</td></tr>
+            <tr><td>BREIT (B-REIT)</td><td>Blackstone</td><td>Core+/NTR</td><td>Open-end</td><td>$60B AUM</td><td style="color:var(--accent-blue)">Open</td><td class="metric-date">Ongoing</td></tr>
+            <tr><td>Starwood REIT (SREIT)</td><td>Starwood</td><td>Core+/NTR</td><td>Open-end</td><td>$10B AUM</td><td style="color:var(--accent-blue)">Open</td><td class="metric-date">Ongoing</td></tr>
+            <tr><td>KKR Real Estate Partners Americas IV</td><td>KKR</td><td>Opportunistic</td><td>$4.0B</td><td>—</td><td style="color:var(--accent-amber)">Raising</td><td class="metric-date">In mkt</td></tr>
           </tbody>
-        </table></div>
-      </div>
-    </div>
-    <div class="col" style="flex:2">
-      <div class="card" style="flex:1;min-height:0">
-        <div class="card-hdr"><h3>Q1 2026 Commentary</h3><span class="src-link" onclick="showInfo('commentary')">Source?</span><span class="info-link" onclick="showInfo('commentary')">ⓘ Info</span></div>
-        <div class="commentary">
-          <strong>Private credit cracks redirecting capital to CRE.</strong> Stress in private credit (Western Alliance/Jefferies $337M dispute, ~$300B bank exposure via opaque SPVs) is accelerating rotation back into real estate. Non-traded REIT inflows fell from $33.2B (2022) to $5.7B (2025) but are now rising — BREIT posting strongest inflows since 2022. CRE values ~22% below 2022 peak create attractive entry.
-          <ul><li><strong>IOS institutionalization</strong> — Alterra/Neuberger deal re-rated sector. Electrified IOS (EIOS) emerging as EV fleet demand grows.</li><li><strong>Blackstone major seller</strong> — $730M Park Ave Tower + $424M Skyview Park in Jan; repositioning toward logistics, data centers.</li><li><strong>Starts down ~25% YoY</strong> — 2026 deliveries 70% below peak. Bulk occupancies jumping 25%.</li><li><strong>Distress watch:</strong> CMBS special servicing at 11.13%, 2nd highest since GFC. 2026 maturity wall critical.</li><li><strong>Key deals:</strong> Ares targeting 7.3M SF industrial portfolio; EQT RE acquired $575M East Coast industrial from Mapletree; Clarion bought $412M Brickyard logistics LA.</li></ul>
-        </div>
-      </div>
-      <div class="card" style="flex:1;min-height:0">
-        <div class="card-hdr"><h3>Rolling Headlines</h3><span class="src-link" onclick="showInfo('headlines')">Source?</span><span class="info-link" onclick="showInfo('headlines')">ⓘ Info</span></div>
-        <div class="ticker-bar" id="ticker" onclick="toggleTicker()"><div class="ticker-text" id="ticker-text"></div></div>
-        <div class="news-btns"><button onclick="refreshNews()">⚡ AI Refresh</button><button onclick="toggleAddForm()">+ Add</button></div>
-        <div id="add-form"><input type="text" id="add-text" placeholder="Headline…"><input type="text" id="add-source" placeholder="Source" style="max-width:100px"><button onclick="addHeadline()">Add</button></div>
-        <div class="news-list" id="news-list"></div>
+        </table>
       </div>
     </div>
   </div>
 </div>
 
-<!-- TAB 2: DEBT -->
-<div class="pg" id="pg-debt">
-  <div class="sec-hdr"><h2>Debt Markets & Leverage</h2><p>Benchmarks, lending terms, CMBS spreads, maturity wall</p></div>
+<!-- TAB 5 -->
+<div class="tab-panel" id="tab-rents">
   <div class="kpi-row">
-    <div class="kpi"><div class="label">SOFR (O/N)</div><div class="val cyn">3.70%</div><div class="chg amb">◆ Unch (30d avg 3.67%)</div></div>
-    <div class="kpi"><div class="label">UST 10Y</div><div class="val amb">4.21%</div><div class="chg red">▲ +1 bp (PPI hot)</div></div>
-    <div class="kpi"><div class="label">Perm Loan (Ind.)</div><div class="val blu">5.10–5.40%</div><div class="chg amb">◆ Watching FOMC</div></div>
-    <div class="kpi"><div class="label">Bridge (Ind.)</div><div class="val red">6.70–7.95%</div><div class="chg grn">▼ Tightening</div></div>
-  </div>
-  <div class="row fill">
-    <div class="col" style="flex:2">
-      <div class="card" style="flex:1;min-height:0"><div class="card-hdr"><h3>Key Benchmarks</h3><span class="src-link" onclick="showInfo('benchmarks')">Source?</span><span class="info-link" onclick="showInfo('benchmarks')">ⓘ Info</span></div><div class="tbl-wrap scroll"><table>
-        <thead><tr><th>Index</th><th class="r">Rate</th><th class="r">Δ 1W</th><th class="c">▲▼</th></tr></thead>
-        <tbody>
-          <tr><td class="bold">SOFR (O/N)</td><td class="r mono bold">3.70%</td><td class="r mono amb">Unch</td><td class="c amb">◆</td></tr>
-          <tr><td class="bold">UST 10-Year</td><td class="r mono bold">4.21%</td><td class="r mono red">+1 bp</td><td class="c red">▲</td></tr>
-          <tr><td class="bold">UST 5-Year</td><td class="r mono bold">3.92%</td><td class="r mono red">+3 bps</td><td class="c red">▲</td></tr>
-          <tr><td class="bold">UST 2-Year</td><td class="r mono bold">3.72%</td><td class="r mono red">+5 bps</td><td class="c red">▲</td></tr>
-          <tr><td class="bold">CMBS BBB-</td><td class="r mono bold">285 bps</td><td class="r mono grn">-12 bps</td><td class="c grn">▼</td></tr>
-          <tr><td class="bold">IG BBB OAS</td><td class="r mono bold">118 bps</td><td class="r mono grn">-4 bps</td><td class="c grn">▼</td></tr>
-          <tr><td class="bold">CMBS Spec Svc</td><td class="r mono bold red">11.13%</td><td class="r mono red">+4 bps</td><td class="c red">▲</td></tr>
-          <tr><td class="bold">Fed Funds</td><td class="r mono bold">3.50–3.75%</td><td class="r mono amb">FOMC today</td><td class="c amb">◆</td></tr>
-          <tr><td class="bold">Prime</td><td class="r mono bold">6.75%</td><td class="r mono amb">Unch</td><td class="c amb">◆</td></tr>
-        </tbody>
-      </table></div></div>
-      <div class="card" style="flex:1;min-height:0"><div class="card-hdr"><h3>Leverage Trend (Quarterly)</h3><span class="src-link" onclick="showInfo('leverage')">Source?</span><span class="info-link" onclick="showInfo('leverage')">ⓘ Info</span></div><div class="tbl-wrap scroll"><table>
-        <thead><tr><th>Period</th><th class="r">LTV</th><th class="r">DSCR</th><th class="r">Sprd</th></tr></thead>
-        <tbody>
-          <tr><td>Q1 '24</td><td class="r mono">58%</td><td class="r mono">1.42x</td><td class="r mono">245</td></tr>
-          <tr><td>Q2 '24</td><td class="r mono">59%</td><td class="r mono">1.38x</td><td class="r mono">238</td></tr>
-          <tr><td>Q3 '24</td><td class="r mono">60%</td><td class="r mono">1.35x</td><td class="r mono">225</td></tr>
-          <tr><td>Q4 '24</td><td class="r mono">61%</td><td class="r mono">1.33x</td><td class="r mono">218</td></tr>
-          <tr><td>Q1 '25</td><td class="r mono">62%</td><td class="r mono">1.30x</td><td class="r mono">210</td></tr>
-          <tr><td>Q2 '25</td><td class="r mono">62%</td><td class="r mono">1.31x</td><td class="r mono">205</td></tr>
-          <tr><td>Q3 '25</td><td class="r mono">63%</td><td class="r mono">1.29x</td><td class="r mono">198</td></tr>
-          <tr><td>Q4 '25</td><td class="r mono">63%</td><td class="r mono">1.28x</td><td class="r mono">195</td></tr>
-          <tr><td class="bold">Q1 '26E</td><td class="r mono bold">64%</td><td class="r mono bold">1.27x</td><td class="r mono bold">190</td></tr>
-        </tbody>
-      </table></div></div>
+    <div class="kpi-tile">
+      <div class="kpi-label">US Ind. Vacancy</div><div class="kpi-value">6.2%</div><div class="kpi-change down">▲ from 5.4% YoY</div>
+      <div class="kpi-meta"><div class="kpi-source" onclick="showModal('Vacancy','CBRE / CoStar US industrial vacancy rate Q1 2026. Uptick from record supply deliveries.')">Source: CBRE</div><div class="kpi-date">Q1 2026</div></div>
     </div>
-    <div class="col" style="flex:3">
-      <div class="card" style="flex:1;min-height:0"><div class="card-hdr"><h3>Industrial Lending Terms — Current Market</h3><span class="src-link" onclick="showInfo('lending')">Source?</span><span class="info-link" onclick="showInfo('lending')">ⓘ Info</span></div><div class="tbl-wrap scroll"><table>
-        <thead><tr><th>Loan Type</th><th class="c">LTV</th><th class="c">Spread</th><th class="c">All-In</th><th class="c">I/O</th><th class="c">Term</th></tr></thead>
-        <tbody>
-          <tr><td class="bold">Agency</td><td class="c mono">65–70%</td><td class="c mono">140–170</td><td class="c mono bold amb">5.10–5.40%</td><td class="c">1–3yr</td><td class="c">7–10yr</td></tr>
-          <tr><td class="bold">Life Co</td><td class="c mono">55–65%</td><td class="c mono">160–200</td><td class="c mono bold amb">5.30–5.70%</td><td class="c">0–3yr</td><td class="c">10–15yr</td></tr>
-          <tr><td class="bold">CMBS Conduit</td><td class="c mono">60–65%</td><td class="c mono">180–220</td><td class="c mono bold amb">5.50–5.90%</td><td class="c">2–5yr</td><td class="c">10yr</td></tr>
-          <tr><td class="bold">Bank</td><td class="c mono">55–65%</td><td class="c mono">200–275</td><td class="c mono bold amb">5.70–6.45%</td><td class="c">0–2yr</td><td class="c">5–7yr</td></tr>
-          <tr><td class="bold">Bridge</td><td class="c mono">70–75%</td><td class="c mono">300–425</td><td class="c mono bold amb">6.70–7.95%</td><td class="c">Full</td><td class="c">2–3+1+1</td></tr>
-          <tr><td class="bold">Debt Fund</td><td class="c mono">72–80%</td><td class="c mono">375–550</td><td class="c mono bold amb">7.45–9.20%</td><td class="c">Full</td><td class="c">3+1+1</td></tr>
-          <tr><td class="bold">Mezz / Pref</td><td class="c mono">75–85%</td><td class="c mono">N/A</td><td class="c mono bold red">9.0–13.0%</td><td class="c">Varies</td><td class="c">2–5yr</td></tr>
-          <tr><td class="bold">Construction</td><td class="c mono">55–65%</td><td class="c mono">300–400</td><td class="c mono bold amb">6.70–7.70%</td><td class="c">Full</td><td class="c">18–36mo</td></tr>
-        </tbody>
-      </table></div></div>
+    <div class="kpi-tile">
+      <div class="kpi-label">Avg Asking Rent (NNN)</div><div class="kpi-value">$9.85/SF</div><div class="kpi-change up">▲ 3.2% YoY</div>
+      <div class="kpi-meta"><div class="kpi-source">Source: CBRE / CoStar</div><div class="kpi-date">Q1 2026</div></div>
     </div>
-    <div class="col" style="flex:2">
-      <div class="card" style="flex:1"><div class="card-hdr"><h3>Lender Spreads (bps/SOFR)</h3><span class="src-link" onclick="showInfo('spreads')">Source?</span><span class="info-link" onclick="showInfo('spreads')">ⓘ Info</span></div><div class="scroll" id="lender-bars"></div></div>
-      <div class="card" style="flex:1"><div class="card-hdr"><h3>Maturity Wall ($B)</h3><span class="src-link" onclick="showInfo('maturity')">Source?</span><span class="info-link" onclick="showInfo('maturity')">ⓘ Info</span></div><div class="scroll" id="maturity-bars"></div></div>
+    <div class="kpi-tile">
+      <div class="kpi-label">Net Absorption (Q1)</div><div class="kpi-value">52M SF</div><div class="kpi-change up">▲ positive</div>
+      <div class="kpi-meta"><div class="kpi-source">Source: CoStar</div><div class="kpi-date">Q1 2026</div></div>
+    </div>
+    <div class="kpi-tile">
+      <div class="kpi-label">Under Construction</div><div class="kpi-value">285M SF</div><div class="kpi-change down">▼ 38% from peak</div>
+      <div class="kpi-meta"><div class="kpi-source">Source: CoStar</div><div class="kpi-date">Mar 2026</div></div>
     </div>
   </div>
-</div>
-
-<!-- TAB 3: REITs -->
-<div class="pg" id="pg-reits">
-  <div class="sec-hdr"><h2>Public Industrial REITs</h2><p>Pricing, yields, P/NAV, implied cap rates</p></div>
-  <div class="kpi-row">
-    <div class="kpi"><div class="label">MSCI REIT (Ind.)</div><div class="val grn">+3.8%</div><div class="chg">YTD Return</div></div>
-    <div class="kpi"><div class="label">FTSE NAREIT</div><div class="val cyn">807.50</div><div class="chg grn">▲ +0.22%</div></div>
-    <div class="kpi"><div class="label">Avg P/NAV</div><div class="val amb">0.87x</div><div class="chg">~13% disc to NAV</div></div>
-    <div class="kpi"><div class="label">Avg Impl. Cap</div><div class="val cyn">5.44%</div><div class="chg">+60 bps vs pvt</div></div>
-    <div class="kpi"><div class="label">S&P 500</div><div class="val blu">6,716</div><div class="chg grn">▲ +0.25%</div></div>
-  </div>
-  <div class="row fill">
-    <div class="col" style="flex:3">
-      <div class="card" style="flex:1;min-height:0"><div class="card-hdr"><h3>REIT Comp Table</h3><span class="src-link" onclick="showInfo('reits')">Source?</span><span class="info-link" onclick="showInfo('reits')">ⓘ Info</span></div><div class="tbl-wrap scroll"><table>
-        <thead><tr><th>Ticker</th><th>Name</th><th>Sector</th><th class="r">Price</th><th class="r">Mkt Cap</th><th class="r">Div Yld</th><th class="r">P/NAV</th><th class="r">P/FFO</th><th class="r">Impl Cap</th><th class="r">YTD</th><th class="r">β</th></tr></thead>
-        <tbody>
-          <tr><td class="mono bold cyn">PLD</td><td class="bold">Prologis</td><td><span class="badge badge-log">Log</span></td><td class="r mono bold">$128.45</td><td class="r mono">$118.2B</td><td class="r mono">3.12%</td><td class="r mono">0.92x</td><td class="r mono">24.8x</td><td class="r mono">5.15%</td><td class="r mono grn">+4.2%</td><td class="r mono">0.95</td></tr>
-          <tr><td class="mono bold cyn">REXR</td><td class="bold">Rexford</td><td><span class="badge badge-small">Infill</span></td><td class="r mono bold">$48.20</td><td class="r mono">$10.8B</td><td class="r mono">3.45%</td><td class="r mono">0.85x</td><td class="r mono">28.2x</td><td class="r mono">4.90%</td><td class="r mono red">-2.1%</td><td class="r mono">1.12</td></tr>
-          <tr><td class="mono bold cyn">STAG</td><td class="bold">STAG Ind.</td><td><span class="badge badge-multi">NL</span></td><td class="r mono bold">$38.75</td><td class="r mono">$7.2B</td><td class="r mono">3.82%</td><td class="r mono">0.88x</td><td class="r mono">15.4x</td><td class="r mono">5.85%</td><td class="r mono grn">+1.8%</td><td class="r mono">0.90</td></tr>
-          <tr><td class="mono bold cyn">FR</td><td class="bold">First Ind.</td><td><span class="badge badge-log">Log</span></td><td class="r mono bold">$52.10</td><td class="r mono">$7.8B</td><td class="r mono">2.95%</td><td class="r mono">0.90x</td><td class="r mono">21.6x</td><td class="r mono">5.30%</td><td class="r mono grn">+3.4%</td><td class="r mono">1.05</td></tr>
-          <tr><td class="mono bold cyn">COLD</td><td class="bold">Americold</td><td><span class="badge badge-cold">Cold</span></td><td class="r mono bold">$26.80</td><td class="r mono">$7.5B</td><td class="r mono">3.58%</td><td class="r mono red">0.78x</td><td class="r mono">28.5x</td><td class="r mono">6.20%</td><td class="r mono red">-4.5%</td><td class="r mono">0.82</td></tr>
-          <tr><td class="mono bold cyn">TRNO</td><td class="bold">Terreno</td><td><span class="badge badge-small">Infill</span></td><td class="r mono bold">$62.40</td><td class="r mono">$6.1B</td><td class="r mono">2.65%</td><td class="r mono">0.94x</td><td class="r mono">30.1x</td><td class="r mono">4.75%</td><td class="r mono grn">+5.8%</td><td class="r mono">0.88</td></tr>
-          <tr><td class="mono bold cyn">EGP</td><td class="bold">EastGroup</td><td><span class="badge badge-log">SunB</span></td><td class="r mono bold">$168.90</td><td class="r mono">$8.0B</td><td class="r mono">2.90%</td><td class="r mono">0.91x</td><td class="r mono">25.3x</td><td class="r mono">5.10%</td><td class="r mono grn">+2.9%</td><td class="r mono">1.02</td></tr>
-          <tr><td class="mono bold cyn">PLYM</td><td class="bold">Plymouth</td><td><span class="badge badge-multi">NL</span></td><td class="r mono bold">$22.10</td><td class="r mono">$1.1B</td><td class="r mono">4.20%</td><td class="r mono red">0.74x</td><td class="r mono">14.2x</td><td class="r mono">6.80%</td><td class="r mono red">-1.2%</td><td class="r mono">1.18</td></tr>
-          <tr><td class="mono bold cyn">LXP</td><td class="bold">LXP Ind.</td><td><span class="badge badge-multi">NL</span></td><td class="r mono bold">$9.85</td><td class="r mono">$2.9B</td><td class="r mono">5.08%</td><td class="r mono red">0.76x</td><td class="r mono">13.2x</td><td class="r mono">6.50%</td><td class="r mono grn">+0.4%</td><td class="r mono">1.10</td></tr>
-          <tr><td class="mono bold cyn">LINE</td><td class="bold">Lineage</td><td><span class="badge badge-cold">Cold</span></td><td class="r mono bold">$68.50</td><td class="r mono">$18.2B</td><td class="r mono">1.85%</td><td class="r mono">0.82x</td><td class="r mono">22.8x</td><td class="r mono">5.60%</td><td class="r mono grn">+6.2%</td><td class="r mono">0.75</td></tr>
-        </tbody>
-      </table></div></div>
+  <div class="panel-grid">
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)"><span class="card-title">VACANCY BY SECTOR</span><div class="card-actions"><span class="card-toggle">−</span></div></div>
+      <div class="card-date">As of: Q1 2026 · Source: CBRE, CoStar</div>
+      <div class="card-body"><div class="chart-container"><canvas id="chartVacancy"></canvas></div></div>
     </div>
-    <div class="col" style="flex:1.3">
-      <div class="card" style="flex:1;min-height:0"><div class="card-hdr"><h3>2026 FFO Growth Est.</h3><span class="src-link" onclick="showInfo('ffo')">Source?</span><span class="info-link" onclick="showInfo('ffo')">ⓘ Info</span></div><div class="scroll" id="ffo-bars"></div></div>
-      <div class="card" style="flex:1.2;min-height:0"><div class="card-hdr"><h3>BREIT Net Flows (Qtrly, $B)</h3><span class="src-link" onclick="showInfo('breitchart')">Source?</span><span class="info-link" onclick="showInfo('breitchart')">ⓘ Info</span></div>
-        <div class="scroll" style="position:relative">
-          <canvas id="breit-chart" style="width:100%;height:100%"></canvas>
-        </div>
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)"><span class="card-title">ASKING RENTS BY MARKET ($/SF NNN)</span><div class="card-actions"><span class="card-toggle">−</span></div></div>
+      <div class="card-date">As of: Q1 2026 · Source: CBRE, CoStar, JLL</div>
+      <div class="card-body"><div class="chart-container"><canvas id="chartRents"></canvas></div></div>
+    </div>
+  </div>
+  <div class="panel-grid full">
+    <div class="card">
+      <div class="card-header" onclick="toggleCard(this)"><span class="card-title">MARKET FUNDAMENTALS — TOP 14 LOGISTICS MARKETS</span><div class="card-actions"><span class="card-toggle">−</span></div></div>
+      <div class="card-date">As of: Q1 2026 · Source: CBRE, CoStar, JLL market reports</div>
+      <div class="card-body">
+        <table class="data-table">
+          <thead><tr><th>Market</th><th>Vacancy</th><th>Asking Rent</th><th>YoY Rent Δ</th><th>Net Absorp. (Q1)</th><th>Under Const.</th><th>Inventory (MSF)</th></tr></thead>
+          <tbody>
+            <tr><td>Inland Empire</td><td>5.8%</td><td>$12.50</td><td>+2.1%</td><td>4.2M</td><td>18M</td><td>680</td></tr>
+            <tr><td>Dallas-Fort Worth</td><td>8.2%</td><td>$6.80</td><td>+1.5%</td><td>6.8M</td><td>32M</td><td>920</td></tr>
+            <tr><td>Chicago</td><td>6.5%</td><td>$7.20</td><td>+2.8%</td><td>3.1M</td><td>15M</td><td>1,240</td></tr>
+            <tr><td>Atlanta</td><td>7.1%</td><td>$6.40</td><td>+1.9%</td><td>4.5M</td><td>22M</td><td>720</td></tr>
+            <tr><td>New Jersey / PANYNJ</td><td>4.2%</td><td>$16.80</td><td>+4.5%</td><td>2.8M</td><td>8M</td><td>580</td></tr>
+            <tr><td>Phoenix</td><td>9.1%</td><td>$8.90</td><td>-0.5%</td><td>2.1M</td><td>28M</td><td>340</td></tr>
+            <tr><td>PA I-78/I-81 Corridor</td><td>6.8%</td><td>$8.20</td><td>+3.1%</td><td>3.5M</td><td>12M</td><td>420</td></tr>
+            <tr><td>Houston</td><td>7.5%</td><td>$7.10</td><td>+1.2%</td><td>3.8M</td><td>20M</td><td>650</td></tr>
+            <tr><td>Savannah / SE Port</td><td>8.8%</td><td>$5.90</td><td>+0.8%</td><td>2.2M</td><td>15M</td><td>180</td></tr>
+            <tr><td>Central Valley (CA)</td><td>7.2%</td><td>$7.80</td><td>+2.5%</td><td>1.8M</td><td>10M</td><td>280</td></tr>
+            <tr><td>Indianapolis</td><td>5.5%</td><td>$5.50</td><td>+2.0%</td><td>3.2M</td><td>9M</td><td>360</td></tr>
+            <tr><td>Memphis</td><td>6.0%</td><td>$4.80</td><td>+1.8%</td><td>1.5M</td><td>6M</td><td>280</td></tr>
+            <tr><td>Columbus</td><td>5.2%</td><td>$5.40</td><td>+3.0%</td><td>2.8M</td><td>11M</td><td>310</td></tr>
+            <tr><td>South Florida</td><td>4.5%</td><td>$14.20</td><td>+5.2%</td><td>1.2M</td><td>5M</td><td>290</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </div>
 </div>
 
-<!-- TAB 4: CAPITAL FLOWS -->
-<div class="pg" id="pg-flows">
-  <div class="sec-hdr"><h2>Capital Flows & Fundraising</h2><p>B-REITs, ODCE, closed-end funds, institutional allocations, dry powder</p></div>
-  <!-- TOP ROW: B-REITs full width -->
-  <div class="card" style="flex:0 0 auto;margin-bottom:6px"><div class="card-hdr"><h3>Non-Traded REITs (B-REITs)</h3><span class="src-link" onclick="showInfo('breits')">Source?</span><span class="info-link" onclick="showInfo('breits')">ⓘ Info</span></div><div class="tbl-wrap"><table>
-    <thead><tr><th>Vehicle</th><th class="r">AUM</th><th>Strategy</th><th class="r">Net Flows Q1</th><th class="r">Redemp Queue</th><th class="r">YTD Return</th><th class="c">Gating?</th></tr></thead>
-    <tbody>
-      <tr><td class="bold">Blackstone BREIT</td><td class="r mono">$62.0B</td><td>Divers / Industrial Tilt</td><td class="r mono grn">+$0.3B</td><td class="r mono amb">~$3.2B ↓</td><td class="r mono grn">+2.8%</td><td class="c"><span class="badge badge-yes">Yes (easing)</span></td></tr>
-      <tr><td class="bold">Starwood SREIT</td><td class="r mono">$10.2B</td><td>Diversified</td><td class="r mono red">-$0.4B</td><td class="r mono amb">~$1.1B</td><td class="r mono grn">+1.5%</td><td class="c"><span class="badge badge-yes">Yes (partial)</span></td></tr>
-      <tr><td class="bold">Ares AREIT</td><td class="r mono">$3.8B</td><td>Industrial / Logistics</td><td class="r mono grn">+$0.2B</td><td class="r mono grn">None</td><td class="r mono grn">+3.2%</td><td class="c"><span class="badge badge-no">No</span></td></tr>
-      <tr><td class="bold">Blue Owl NREIT</td><td class="r mono">$2.4B</td><td>Net Lease Industrial</td><td class="r mono grn">+$0.1B</td><td class="r mono grn">None</td><td class="r mono grn">+2.1%</td><td class="c"><span class="badge badge-no">No</span></td></tr>
-      <tr><td class="bold">KKR KREST</td><td class="r mono">$1.8B</td><td>Diversified</td><td class="r mono red">-$0.1B</td><td class="r mono amb">~$0.3B</td><td class="r mono grn">+1.8%</td><td class="c"><span class="badge badge-yes">Yes (partial)</span></td></tr>
-    </tbody>
-  </table></div></div>
-  <!-- BOTTOM SECTION: 2 rows -->
-  <div class="row fill" style="gap:8px">
-    <!-- LEFT: Recent Institutional Allocations (widest table gets most room) -->
-    <div class="col" style="flex:2">
-      <div class="card" style="flex:1;min-height:0"><div class="card-hdr"><h3>Recent Institutional Allocations</h3><span class="src-link" onclick="showInfo('installoc')">Source?</span><span class="info-link" onclick="showInfo('installoc')">ⓘ Info</span></div><div class="tbl-wrap scroll"><table>
-        <thead><tr><th>Date</th><th>Allocator</th><th>Manager / Fund</th><th class="r">Commit</th><th>Focus</th></tr></thead>
-        <tbody>
-          <tr><td class="mono">Mar 26</td><td class="bold">CalPERS</td><td>BentallGreenOak — Inst. Logistics</td><td class="r mono bold">$500M</td><td><span class="badge badge-log">Industrial</span></td></tr>
-          <tr><td class="mono">Mar 26</td><td class="bold">CalPERS</td><td>GI Partners — CalEast Solstice</td><td class="r mono bold">$500M</td><td><span class="badge badge-log">Industrial</span></td></tr>
-          <tr><td class="mono">Mar 26</td><td class="bold">CalPERS</td><td>GI Partners — TechCore (add-on)</td><td class="r mono bold">$1.0B</td><td><span class="badge badge-cold">Tech RE</span></td></tr>
-          <tr><td class="mono">Mar 26</td><td class="bold">CalPERS</td><td>Brookfield RE Fund V</td><td class="r mono bold">$750M</td><td><span class="badge badge-multi">Divers</span></td></tr>
-          <tr><td class="mono">Feb 26</td><td class="bold">FL SBA</td><td>EQT Exeter Industrial V</td><td class="r mono bold">$300M</td><td><span class="badge badge-log">Industrial</span></td></tr>
-          <tr><td class="mono">Feb 26</td><td class="bold">NY Common</td><td>Prologis Tgt US Logistics</td><td class="r mono bold">$400M</td><td><span class="badge badge-log">Logistics</span></td></tr>
-          <tr><td class="mono">Feb 26</td><td class="bold">SWIB</td><td>Ares US Real Estate IV</td><td class="r mono bold">$250M</td><td><span class="badge badge-multi">Value-Add</span></td></tr>
-          <tr><td class="mono">Jan 26</td><td class="bold">TX Teachers</td><td>Crow Holdings Ind. Fund III</td><td class="r mono bold">$200M</td><td><span class="badge badge-log">Industrial</span></td></tr>
-          <tr><td class="mono">Jan 26</td><td class="bold">CalSTRS</td><td>GLP Capital Partners IV</td><td class="r mono bold">$350M</td><td><span class="badge badge-log">Logistics</span></td></tr>
-          <tr><td class="mono">Jan 26</td><td class="bold">CPPIB</td><td>Link Logistics Co-Invest (BX)</td><td class="r mono bold">$500M</td><td><span class="badge badge-log">Logistics</span></td></tr>
-          <tr><td class="mono">Dec 25</td><td class="bold">WA State IB</td><td>Blackstone RE Partners X</td><td class="r mono bold">$400M</td><td><span class="badge badge-multi">Opportun.</span></td></tr>
-          <tr><td class="mono">Dec 25</td><td class="bold">OR PERS</td><td>Clarion Lion Industrial Trust</td><td class="r mono bold">$150M</td><td><span class="badge badge-log">Industrial</span></td></tr>
-          <tr><td class="mono">Nov 25</td><td class="bold">MN SBI</td><td>Bridge Industrial Fund IV</td><td class="r mono bold">$175M</td><td><span class="badge badge-log">Industrial</span></td></tr>
-          <tr><td class="mono">Nov 25</td><td class="bold">VA Retirement</td><td>KKR Real Estate IV</td><td class="r mono bold">$225M</td><td><span class="badge badge-multi">Opportun.</span></td></tr>
-        </tbody>
-      </table></div></div>
-    </div>
-    <!-- MIDDLE: ODCE stacked over Closed-End PE -->
-    <div class="col" style="flex:1.3">
-      <div class="card" style="flex:1;min-height:0"><div class="card-hdr"><h3>ODCE & Open-End Core</h3><span class="src-link" onclick="showInfo('odce')">Source?</span><span class="info-link" onclick="showInfo('odce')">ⓘ Info</span></div><div class="tbl-wrap scroll"><table>
-        <thead><tr><th>Fund</th><th class="r">AUM</th><th class="r">Ind%</th><th class="r">1Y Ret</th></tr></thead>
-        <tbody>
-          <tr><td class="bold">Prologis PTLF</td><td class="r mono">$14.2B</td><td class="r mono grn">100%</td><td class="r mono grn">+4.8%</td></tr>
-          <tr><td class="bold">JPM Strategic</td><td class="r mono">$32.5B</td><td class="r mono">38%</td><td class="r mono grn">+2.1%</td></tr>
-          <tr><td class="bold">Clarion Lion</td><td class="r mono">$8.5B</td><td class="r mono grn">100%</td><td class="r mono grn">+3.5%</td></tr>
-          <tr><td class="bold">CBRE Core Ind</td><td class="r mono">$8.5B</td><td class="r mono grn">100%</td><td class="r mono grn">+1.9%</td></tr>
-          <tr><td class="bold">MS Prime</td><td class="r mono">$18.8B</td><td class="r mono">32%</td><td class="r mono grn">+1.2%</td></tr>
-          <tr><td class="bold">Heitman Core</td><td class="r mono">$4.1B</td><td class="r mono">29%</td><td class="r mono grn">+1.8%</td></tr>
-        </tbody>
-      </table></div></div>
-      <div class="card" style="flex:1;min-height:0"><div class="card-hdr"><h3>Closed-End PE (Industrial)</h3><span class="src-link" onclick="showInfo('pefunds')">Source?</span><span class="info-link" onclick="showInfo('pefunds')">ⓘ Info</span></div><div class="tbl-wrap scroll"><table>
-        <thead><tr><th>Fund</th><th>Yr</th><th class="r">Raised</th><th class="r">Depl</th><th class="c">Status</th></tr></thead>
-        <tbody>
-          <tr><td class="bold">BX RE X</td><td class="mono">23</td><td class="r mono bold">$30.4B</td><td class="r mono">~45%</td><td class="c"><span class="badge badge-deploy">Deploy</span></td></tr>
-          <tr><td class="bold">Brookfield V</td><td class="mono">24</td><td class="r mono bold">$15.2B</td><td class="r mono">~20%</td><td class="c"><span class="badge badge-fund">Fund</span></td></tr>
-          <tr><td class="bold">KKR RE IV</td><td class="mono">24</td><td class="r mono bold">$6.8B</td><td class="r mono">~15%</td><td class="c"><span class="badge badge-fund">Fund</span></td></tr>
-          <tr><td class="bold">EQT Exeter V</td><td class="mono">25</td><td class="r mono bold">$4.1B</td><td class="r mono">~5%</td><td class="c"><span class="badge badge-fund">Fund</span></td></tr>
-          <tr><td class="bold">Ares US IV</td><td class="mono">24</td><td class="r mono bold">$3.6B</td><td class="r mono">~30%</td><td class="c"><span class="badge badge-deploy">Deploy</span></td></tr>
-          <tr><td class="bold">PLD Tgt Log</td><td class="mono">25</td><td class="r mono bold">$2.8B</td><td class="r mono">~10%</td><td class="c"><span class="badge badge-fund">Fund</span></td></tr>
-          <tr><td class="bold">GLP Cap IV</td><td class="mono">24</td><td class="r mono bold">$4.2B</td><td class="r mono">~25%</td><td class="c"><span class="badge badge-deploy">Deploy</span></td></tr>
-        </tbody>
-      </table></div></div>
-    </div>
-    <!-- RIGHT: Allocator Flows stacked over Dry Powder -->
-    <div class="col" style="flex:1.2">
-      <div class="card" style="flex:1;min-height:0"><div class="card-hdr"><h3>Allocator Flows (Industrial)</h3><span class="src-link" onclick="showInfo('allocators')">Source?</span><span class="info-link" onclick="showInfo('allocators')">ⓘ Info</span></div><div class="tbl-wrap scroll"><table>
-        <thead><tr><th>Manager</th><th class="r">AUM</th><th class="r">Flow</th><th class="c">▲▼</th></tr></thead>
-        <tbody>
-          <tr><td class="bold">Prologis Pvt Cap</td><td class="r mono">$88B</td><td class="r mono grn">+$2.4B</td><td class="c grn">▲</td></tr>
-          <tr><td class="bold">CBRE Inv Mgmt</td><td class="r mono">$22B</td><td class="r mono grn">+$0.8B</td><td class="c grn">▲</td></tr>
-          <tr><td class="bold">Clarion Partners</td><td class="r mono">$18B</td><td class="r mono red">-$0.5B</td><td class="c red">▼</td></tr>
-          <tr><td class="bold">Crow Holdings</td><td class="r mono">$6.2B</td><td class="r mono grn">+$1.1B</td><td class="c grn">▲</td></tr>
-          <tr><td class="bold">GLP Capital</td><td class="r mono">$42B</td><td class="r mono grn">+$1.8B</td><td class="c grn">▲</td></tr>
-          <tr><td class="bold">EQT Exeter</td><td class="r mono">$14B</td><td class="r mono grn">+$0.9B</td><td class="c grn">▲</td></tr>
-          <tr><td class="bold">Bridge Ind.</td><td class="r mono">$8.5B</td><td class="r mono grn">+$0.6B</td><td class="c grn">▲</td></tr>
-          <tr><td class="bold">BentallGreenOak</td><td class="r mono">$12B</td><td class="r mono amb">Flat</td><td class="c amb">◆</td></tr>
-        </tbody>
-      </table></div></div>
-      <div class="card" style="flex:0 0 auto"><div class="card-hdr"><h3>Dry Powder by Strategy</h3><span class="src-link" onclick="showInfo('drypowder')">Source?</span><span class="info-link" onclick="showInfo('drypowder')">ⓘ Info</span></div>
-        <div id="dp-bars"></div>
-        <div style="margin-top:6px;padding:6px 8px;background:var(--bg);border:1px solid var(--bdr);border-radius:4px;display:flex;align-items:center;gap:12px">
-          <div><div style="font-size:11px;color:var(--tx2)">Total Dry Powder</div><div style="font-size:20px;font-weight:700;color:var(--amb);font-family:var(--mono)">$383B</div></div>
-          <div style="font-size:11px;color:var(--tx2)">+2% YoY<br>Debt funds gaining share</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- TAB 5: RENTS -->
-<div class="pg" id="pg-rents">
-  <div class="sec-hdr"><h2>Rents & Fundamentals</h2><p>Top logistics markets, specialty segments, vacancy</p></div>
-  <div class="row fill">
-    <div class="col" style="flex:3">
-      <div class="card" style="flex:1;min-height:0"><div class="card-hdr"><h3>Top Industrial Markets (NNN, $/SF/YR)</h3><span class="src-link" onclick="showInfo('markets')">Source?</span><span class="info-link" onclick="showInfo('markets')">ⓘ Info</span></div><div class="tbl-wrap scroll"><table>
-        <thead><tr><th>Market</th><th class="r">Ask</th><th class="r">Eff.</th><th class="r">Vac</th><th class="r">YoY</th><th class="r">Absorb</th><th class="r">Pipeline</th><th class="c">▲▼</th></tr></thead>
-        <tbody>
-          <tr><td class="bold">Inland Empire</td><td class="r mono bold">$12.85</td><td class="r mono">$11.50</td><td class="r mono">6.8%</td><td class="r mono grn">+2.1%</td><td class="r mono">8.2M</td><td class="r mono">12.5M</td><td class="c grn">▲</td></tr>
-          <tr><td class="bold">NJ / PA</td><td class="r mono bold">$14.20</td><td class="r mono">$13.10</td><td class="r mono grn">5.4%</td><td class="r mono grn">+3.2%</td><td class="r mono">5.1M</td><td class="r mono">4.8M</td><td class="c grn">▲</td></tr>
-          <tr><td class="bold">Dallas-FW</td><td class="r mono bold">$7.15</td><td class="r mono">$6.40</td><td class="r mono red">9.2%</td><td class="r mono red">-1.4%</td><td class="r mono">12.4M</td><td class="r mono">18.7M</td><td class="c red">▼</td></tr>
-          <tr><td class="bold">Chicago</td><td class="r mono bold">$7.50</td><td class="r mono">$6.80</td><td class="r mono">7.1%</td><td class="r mono grn">+1.8%</td><td class="r mono">6.8M</td><td class="r mono">8.2M</td><td class="c grn">▲</td></tr>
-          <tr><td class="bold">Atlanta</td><td class="r mono bold">$6.90</td><td class="r mono">$6.10</td><td class="r mono red">10.1%</td><td class="r mono red">-2.5%</td><td class="r mono">7.2M</td><td class="r mono">14.3M</td><td class="c red">▼</td></tr>
-          <tr><td class="bold">Savannah</td><td class="r mono bold">$6.25</td><td class="r mono">$5.80</td><td class="r mono">8.5%</td><td class="r mono grn">+0.8%</td><td class="r mono">4.8M</td><td class="r mono">9.1M</td><td class="c amb">◆</td></tr>
-          <tr><td class="bold">Kansas City</td><td class="r mono bold">$5.40</td><td class="r mono">$4.90</td><td class="r mono">7.8%</td><td class="r mono grn">+1.2%</td><td class="r mono">3.5M</td><td class="r mono">5.6M</td><td class="c grn">▲</td></tr>
-          <tr><td class="bold">Phoenix</td><td class="r mono bold">$8.10</td><td class="r mono">$7.20</td><td class="r mono red">11.3%</td><td class="r mono red">-3.1%</td><td class="r mono">5.9M</td><td class="r mono">10.8M</td><td class="c red">▼</td></tr>
-          <tr><td class="bold">Houston</td><td class="r mono bold">$6.80</td><td class="r mono">$6.00</td><td class="r mono">8.9%</td><td class="r mono grn">+0.5%</td><td class="r mono">6.1M</td><td class="r mono">8.4M</td><td class="c amb">◆</td></tr>
-          <tr><td class="bold">Memphis</td><td class="r mono bold">$4.80</td><td class="r mono">$4.30</td><td class="r mono">7.4%</td><td class="r mono grn">+1.5%</td><td class="r mono">3.2M</td><td class="r mono">4.1M</td><td class="c grn">▲</td></tr>
-          <tr><td class="bold">Central PA</td><td class="r mono bold">$8.50</td><td class="r mono">$7.80</td><td class="r mono grn">6.2%</td><td class="r mono grn">+2.8%</td><td class="r mono">4.1M</td><td class="r mono">5.2M</td><td class="c grn">▲</td></tr>
-          <tr><td class="bold">Columbus</td><td class="r mono bold">$5.60</td><td class="r mono">$5.00</td><td class="r mono">8.0%</td><td class="r mono grn">+0.9%</td><td class="r mono">3.8M</td><td class="r mono">6.8M</td><td class="c amb">◆</td></tr>
-          <tr><td class="bold">Laredo</td><td class="r mono bold">$7.20</td><td class="r mono">$6.50</td><td class="r mono grn">4.8%</td><td class="r mono grn">+4.5%</td><td class="r mono">2.1M</td><td class="r mono">3.4M</td><td class="c grn">▲</td></tr>
-          <tr><td class="bold">Nashville</td><td class="r mono bold">$6.40</td><td class="r mono">$5.70</td><td class="r mono red">9.5%</td><td class="r mono red">-1.8%</td><td class="r mono">3.5M</td><td class="r mono">7.2M</td><td class="c red">▼</td></tr>
-        </tbody>
-      </table></div></div>
-    </div>
-    <div class="col" style="flex:2">
-      <div class="card" style="flex:1;min-height:0"><div class="card-hdr"><h3>Specialty Segments</h3><span class="src-link" onclick="showInfo('specialty')">Source?</span><span class="info-link" onclick="showInfo('specialty')">ⓘ Info</span></div><div class="tbl-wrap scroll"><table>
-        <thead><tr><th>Segment</th><th>Rent Range</th><th class="r">Vac</th><th class="r">YoY</th></tr></thead>
-        <tbody>
-          <tr><td><span class="badge badge-cold">Cold (A)</span></td><td class="mono">$14.50–18.00 NNN</td><td class="r mono grn">3.2%</td><td class="r mono grn">+5.8%</td></tr>
-          <tr><td><span class="badge badge-ios">IOS</span></td><td class="mono">$3.50–6.00 land</td><td class="r mono grn">2.1%</td><td class="r mono grn">+8.2%</td></tr>
-          <tr><td style="color:#f472b6;font-weight:600">Elec. IOS</td><td class="mono">$5.00–8.50 land</td><td class="r mono grn">1.5%</td><td class="r mono grn">+12.0%</td></tr>
-          <tr><td><span class="badge badge-inter">Intermodal</span></td><td class="mono">$6.00–9.50 NNN</td><td class="r mono">4.8%</td><td class="r mono grn">+3.1%</td></tr>
-          <tr><td><span class="badge badge-small">Small Bay</span></td><td class="mono">$12.00–16.00 NNN</td><td class="r mono grn">3.0%</td><td class="r mono grn">+4.5%</td></tr>
-          <tr><td><span class="badge badge-log">Mega-Box</span></td><td class="mono">$5.50–8.00 NNN</td><td class="r mono">7.5%</td><td class="r mono red">-0.8%</td></tr>
-        </tbody>
-      </table></div></div>
-      <div class="card" style="flex:1;min-height:0"><div class="card-hdr"><h3>Vacancy by Sector</h3><span class="src-link" onclick="showInfo('vacancy')">Source?</span><span class="info-link" onclick="showInfo('vacancy')">ⓘ Info</span></div><div class="scroll" id="vacancy-bars"></div></div>
-    </div>
-  </div>
-</div>
-
-<!-- TAB 6: EVENTS -->
-<div class="pg" id="pg-events">
-  <div class="sec-hdr"><h2>Upcoming Events</h2><p>Conferences, summits & networking — CRE, Industrial, Institutional, Family Office</p></div>
-  <div class="row fill">
-    <div class="col" style="flex:1">
-      <div class="card" style="flex:1;min-height:0"><div class="card-hdr"><h3>Industrial & Logistics</h3><span class="info-link" onclick="showInfo('events_ind')">ⓘ Info</span></div><div class="tbl-wrap scroll"><table>
-        <thead><tr><th>Date</th><th>Event</th><th>Location</th><th>Details</th></tr></thead>
-        <tbody>
-          <tr class="past"><td class="mono bold">Jan 12–14</td><td class="bold"><a href="https://www.crefc.org/" target="_blank">CREFC January Conference</a> <span class="badge-past">PAST</span></td><td>Miami, FL</td><td class="wrap">CRE finance kickoff. CMBS, debt markets, lending trends, regulatory updates.</td></tr>
-          <tr class="past"><td class="mono bold">Feb 4–5</td><td class="bold"><a href="https://www.naiop.org/" target="_blank">NAIOP National Forums Symposium</a> <span class="badge-past">PAST</span></td><td>Scottsdale, AZ</td><td class="wrap">Members-only closed-door peer exchange. CRE developers, owners, investors.</td></tr>
-          <tr class="past"><td class="mono bold">Mar 3–4</td><td class="bold"><a href="https://www.naiop.org/events-and-sponsorship/corporate-events-list/conferences/2026-icon-west-the-industrial-conference/" target="_blank">NAIOP I.CON West</a> <span class="badge-past">PAST</span></td><td>Los Angeles, CA</td><td class="wrap">Premier industrial conference. IOS deep-dive, AI keynote, Port of LA tour, Asian capital panel.</td></tr>
-          <tr class="past"><td class="mono bold">Mar 16–17</td><td class="bold"><a href="https://www.familyoffice.com/learning-programs/forums/2026-private-family-capital-summit" target="_blank">FOX Private Family Capital Summit</a> <span class="badge-past">PAST</span></td><td>Bonita Springs, FL</td><td class="wrap">Family Office Exchange — RE investing, direct deals, related companies founder keynote.</td></tr>
-          <tr><td class="mono bold">Apr 16</td><td class="bold"><a href="https://interfaceconferencegroup.com/event/the-inland-empire-commercial-real-estate-conference-2026/" target="_blank">THE Inland Empire CRE</a></td><td>Moreno Valley, CA</td><td class="wrap">Industrial, retail, multifamily — SoCal/IE, the nation's #1 logistics market.</td></tr>
-          <tr><td class="mono bold">May 19</td><td class="bold"><a href="https://www.naiop.org/events-and-sponsorship/corporate-events-list/conferences/2026-icon-data-centers/" target="_blank">NAIOP I.CON Data Centers</a></td><td>Jersey City, NJ</td><td class="wrap">New conference for data center developers, owners & investors. Pairs with I.CON East.</td></tr>
-          <tr><td class="mono bold">May 20–21</td><td class="bold"><a href="https://www.naiop.org/events-and-sponsorship/corporate-events-list/conferences/2026-icon-east-the-industrial-conference/" target="_blank">NAIOP I.CON East</a></td><td>Jersey City, NJ</td><td class="wrap">Nation's largest industrial RE gathering. IOS, ports, tariffs, reshoring, capital markets.</td></tr>
-          <tr><td class="mono bold">Jun 3–4</td><td class="bold"><a href="https://realcomm.com/realcomm-2026/home/" target="_blank">Realcomm | IBcon</a></td><td>San Diego, CA</td><td class="wrap">CRE tech conference — industrial, office, multifamily. Smart buildings, AI, automation.</td></tr>
-          <tr><td class="mono bold">Oct TBD</td><td class="bold"><a href="https://www.naiop.org/" target="_blank">NAIOP CRE.Converge + I.CON Central</a></td><td>TBD</td><td class="wrap">NAIOP flagship. Industrial dev, capital markets, JV structures, sovereign flows.</td></tr>
-        </tbody>
-      </table></div></div>
-    </div>
-    <div class="col" style="flex:1">
-      <div class="card" style="flex:1;min-height:0"><div class="card-hdr"><h3>Institutional Investors & Pensions</h3><span class="info-link" onclick="showInfo('events_inst')">ⓘ Info</span></div><div class="tbl-wrap scroll"><table>
-        <thead><tr><th>Date</th><th>Event</th><th>Location</th><th>Details</th></tr></thead>
-        <tbody>
-          <tr class="past"><td class="mono bold">Jan 12–14</td><td class="bold"><a href="https://www.crefc.org/" target="_blank">CREFC January Conference</a> <span class="badge-past">PAST</span></td><td>Miami, FL</td><td class="wrap">CRE finance council — CMBS, structured finance, debt markets outlook for 2026.</td></tr>
-          <tr class="past"><td class="mono bold">Feb 10–11</td><td class="bold"><a href="https://informaconnect.com/" target="_blank">IMN RE Debt & Special Situations</a> <span class="badge-past">PAST</span></td><td>Miami, FL</td><td class="wrap">Distressed debt, workouts, special servicing, CRE CLOs. Institutional debt investors.</td></tr>
-          <tr class="past"><td class="mono bold">Mar 3–4</td><td class="bold"><a href="https://www.sior.com/" target="_blank">SIOR Spring Conference</a> <span class="badge-past">PAST</span></td><td>Los Angeles, CA</td><td class="wrap">Top industrial & office brokers. Peer networking, market intel, referral business.</td></tr>
-          <tr class="past"><td class="mono bold">Mar 22–25</td><td class="bold"><a href="https://www.cfainstitute.org/" target="_blank">CFA Investment Mgmt Conference</a> <span class="badge-past">PAST</span></td><td>Palm Desert, CA</td><td class="wrap">Institutional asset mgmt — RE allocations, macro outlook, portfolio construction.</td></tr>
-          <tr><td class="mono bold">Mar 25–27</td><td class="bold"><a href="https://irei.com/events/" target="_blank">IREI VIP Americas</a></td><td>Scottsdale, AZ</td><td class="wrap">Flagship institutional RE event — investment managers, investors & consultants.</td></tr>
-          <tr><td class="mono bold">Mar 26–27</td><td class="bold"><a href="https://www.prea.org/" target="_blank">PREA Spring Conference</a></td><td>Nashville, TN</td><td class="wrap">Pension Real Estate Association — pension funds, endowments, institutional allocators.</td></tr>
-          <tr><td class="mono bold">Apr 7</td><td class="bold"><a href="https://irei.com/events/" target="_blank">IREI / Nareit REIT Index Webinar</a></td><td>Virtual (Zoom)</td><td class="wrap">Q1 2026 FTSE Nareit Index performance review with Nareit & CenterSquare.</td></tr>
-          <tr><td class="mono bold">May 12–13</td><td class="bold"><a href="https://informaconnect.com/" target="_blank">IMN RE CFO & COO Forum (West)</a></td><td>Dana Point, CA</td><td class="wrap">RE CFOs and COOs — fund operations, reporting, capital structures.</td></tr>
-          <tr><td class="mono bold">Jun 10–12</td><td class="bold"><a href="https://irei.com/events/" target="_blank">IREI VIP Conference</a></td><td>Chicago, IL</td><td class="wrap">Institutional investors, investment managers — deal flow, capital trends.</td></tr>
-          <tr><td class="mono bold">Jun TBD</td><td class="bold"><a href="https://www.crefc.org/" target="_blank">CREFC Annual Conference</a></td><td>New York, NY</td><td class="wrap">Mid-year CRE debt markets, structured finance, regulatory updates. Senior finance crowd.</td></tr>
-          <tr><td class="mono bold">Oct 7–9</td><td class="bold"><a href="https://www.prea.org/" target="_blank">PREA Inst. Investor RE Conference</a></td><td>Washington, D.C.</td><td class="wrap">Premier pension fund, SWF, endowment & institutional RE allocator gathering.</td></tr>
-          <tr><td class="mono bold">Oct 12–15</td><td class="bold"><a href="https://www.ncreif.org/" target="_blank">NCREIF Fall Conference</a></td><td>Orlando, FL</td><td class="wrap">ODCE fund managers, institutional investors — performance benchmarking.</td></tr>
-        </tbody>
-      </table></div></div>
-    </div>
-    <div class="col" style="flex:1">
-      <div class="card" style="flex:1;min-height:0"><div class="card-hdr"><h3>Private Wealth & Family Offices</h3><span class="info-link" onclick="showInfo('events_fo')">ⓘ Info</span></div><div class="tbl-wrap scroll"><table>
-        <thead><tr><th>Date</th><th>Event</th><th>Location</th><th>Details</th></tr></thead>
-        <tbody>
-          <tr class="past"><td class="mono bold">Jan 28</td><td class="bold"><a href="https://familyoffices.com/sfo/" target="_blank">Family Office Club — Real Estate</a> <span class="badge-past">PAST</span></td><td>Miami, FL</td><td class="wrap">Ultra-wealthy investors, direct RE deals. 300+ investors attending.</td></tr>
-          <tr class="past"><td class="mono bold">Feb 24</td><td class="bold"><a href="https://informaconnect.com/" target="_blank">IMN Family Office RE Forum (Europe)</a> <span class="badge-past">PAST</span></td><td>Madrid, Spain</td><td class="wrap">Global family offices — RE allocation, co-investment, partnership formation.</td></tr>
-          <tr class="past"><td class="mono bold">Mar 16–17</td><td class="bold"><a href="https://www.familyoffice.com/learning-programs/forums/2026-private-family-capital-summit" target="_blank">FOX Private Family Capital Summit</a> <span class="badge-past">PAST</span></td><td>Bonita Springs, FL</td><td class="wrap">Family Office Exchange. Stephen Ross keynote. RE, direct investing, next-gen wealth.</td></tr>
-          <tr><td class="mono bold">Apr 14–16</td><td class="bold"><a href="https://nyc-wealth.com/" target="_blank">DC Finance Dallas Family Office Conf.</a></td><td>Dallas, TX</td><td class="wrap">7th annual. SFOs, ultra-HNW. RE allocation, direct deals, tax strategy.</td></tr>
-          <tr><td class="mono bold">Apr 28–30</td><td class="bold"><a href="https://caasa.ca/archives/events/family-office-summit-2026" target="_blank">CAASA Family Office Summit</a></td><td>Toronto, ON</td><td class="wrap">SFO-exclusive sessions. Private markets, RE allocation. 50%+ SFO speakers.</td></tr>
-          <tr><td class="mono bold">May TBD</td><td class="bold"><a href="https://familyoffices.com/sfo/" target="_blank">Single Family Office Summit</a></td><td>Miami, FL</td><td class="wrap">300+ in-person. Ultra-wealthy investors, capital raising, direct RE.</td></tr>
-          <tr><td class="mono bold">Jun 15–16</td><td class="bold"><a href="https://informaconnect.com/family-office-west/" target="_blank">IMN Family Office West</a></td><td>Dana Point, CA</td><td class="wrap">Family offices, RIAs. RE investing, tax, succession. Waldorf Astoria.</td></tr>
-          <tr><td class="mono bold">Jun 24–26</td><td class="bold"><a href="https://opalgroup.net/conference/family-office-private-wealth-management-forum-2026/" target="_blank">Opal Family Office Forum</a></td><td>Newport, RI</td><td class="wrap">1,000+ participants. Alternatives, direct deals, RE, impact investing.</td></tr>
-          <tr><td class="mono bold">Sep TBD</td><td class="bold"><a href="https://nyc-wealth.com/" target="_blank">DC Finance NY Family Office Conf.</a></td><td>New York, NY</td><td class="wrap">SFO decision-makers. Capital preservation, direct RE, next-gen.</td></tr>
-          <tr><td class="mono bold">Oct 26–27</td><td class="bold"><a href="https://informaconnect.com/imn-family-office-east/" target="_blank">IMN Family Office East</a></td><td>Coral Gables, FL</td><td class="wrap">Closed-door roundtables. AI matchmaking. RE-focused family offices.</td></tr>
-        </tbody>
-      </table></div></div>
-    </div>
+<!-- TAB 6 -->
+<div class="tab-panel" id="tab-events">
+  <div class="section-label">Industry Conferences & Events</div>
+  <div class="three-col">
+    <div class="card"><div class="card-header"><span class="card-title">INDUSTRIAL / LOGISTICS</span></div><div class="card-body" id="eventsIndustrial"></div></div>
+    <div class="card"><div class="card-header"><span class="card-title">INSTITUTIONAL INVESTOR</span></div><div class="card-body" id="eventsInstitutional"></div></div>
+    <div class="card"><div class="card-header"><span class="card-title">PRIVATE WEALTH / FAMILY OFFICE</span></div><div class="card-body" id="eventsWealth"></div></div>
   </div>
 </div>
 
 </div>
-<!-- EXPAND BACKDROP -->
-<div class="expand-backdrop" id="expand-backdrop" onclick="collapseCard()"></div>
 
-<!-- INFO MODAL -->
-<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
-  <div class="modal-box">
-    <button class="modal-close" onclick="closeModal()">✕</button>
-    <h4 id="modal-title"></h4>
-    <div class="modal-src" id="modal-src"></div>
-    <p id="modal-body"></p>
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-text" id="modalText"></div>
   </div>
-</div>
-
-<div class="footer">
-  <span>Illustrative data — populate with RCA, CoStar, Bloomberg, Preqin, Green Street</span>
-  <span>Weekly (Txn, Debt) · Daily (REITs) · Monthly (Flows, Rents)</span>
-</div>
 </div>
 
 <script>
-// INFO DATA
-const panelInfo = {
-  kpi_vol: {
-    title: 'Q4 2025 Industrial Volume',
-    source: 'MSCI Real Capital Analytics (RCA), JLL Capital Markets Research',
-    body: 'Total U.S. industrial property transaction volume for Q4 2025, covering all deals $10M+ tracked by MSCI RCA. Includes warehouse, distribution, flex, manufacturing, and specialty industrial (cold storage, IOS, intermodal). QoQ change compares to Q3 2025. Volume reflects closed transactions with confirmed pricing.'
-  },
-  kpi_ytd: {
-    title: 'YTD 2026 Industrial Volume (Estimated)',
-    source: 'MSCI Real Capital Analytics (RCA), CBRE Research, preliminary broker data',
-    body: 'Estimated year-to-date 2026 industrial transaction volume based on closed and pending deals tracked by RCA plus pipeline estimates from major brokerages. YoY comparison is against the same period in 2025. Marked as "Est." because Q1 2026 is not yet complete and some deals have not closed or been reported.'
-  },
-  kpi_logcap: {
-    title: 'Average Cap Rate (Logistics)',
-    source: 'MSCI Real Capital Analytics, Green Street Advisors, CBRE Research',
-    body: 'Volume-weighted average going-in cap rate for institutional logistics/warehouse transactions ($50M+) in the trailing quarter. Cap rate = Year 1 NOI / Purchase Price. Reflects Class A, stabilized, single-tenant and multi-tenant bulk distribution assets. QoQ change indicates quarterly tightening (lower = higher values) or widening (higher = lower values).'
-  },
-  kpi_ioscap: {
-    title: 'IOS (Industrial Outdoor Storage) Cap Rate',
-    source: 'MSCI Real Capital Analytics, Alterra IOS, Zenith IOS Partners, broker surveys',
-    body: 'Average going-in cap rate for institutional IOS / outdoor storage transactions. IOS is valued on a price-per-acre basis rather than price-per-SF given the land-based nature of the asset. Cap rates for IOS have compressed rapidly as institutional capital has entered the sector — from ~7.0% in 2022 to sub-5.0% for prime sites. Data is sparse given limited institutional deal volume; figures represent best estimates from available comps and broker intelligence.'
-  },
-  breitchart: {
-    title: 'BREIT Quarterly Net Flows (5-Year History)',
-    source: 'Robert A. Stanger & Co., Blackstone BREIT quarterly reports, SEC filings',
-    body: 'Quarterly net capital flows (subscriptions minus redemptions) for Blackstone Real Estate Income Trust (BREIT), the largest non-traded REIT by AUM. BREIT launched in 2017 and grew rapidly to $70B+ AUM by mid-2022, driven by strong performance and wealth channel distribution. In late 2022, redemption requests surged after Starwood SREIT gated, triggering BREIT to impose its own 2%/month, 5%/quarter redemption limits. Net flows turned sharply negative and have remained negative since, though the pace of outflows has moderated. The chart shows the trajectory from strong inflows (2021-2022) through the redemption crisis and the gradual stabilization. Industrial/logistics represents ~40% of BREIT\'s portfolio.'
-  },
-  caprates: {
-    title: 'Cap Rate Benchmarks by Sector',
-    source: 'MSCI Real Capital Analytics (RCA), Green Street Advisors, CBRE Research, CoStar Group',
-    body: 'Cap rates represent the unlevered yield on industrial properties based on trailing 12-month transaction data. Ranges reflect the spread between Class A institutional-grade assets and secondary quality within each sub-sector. Trend arrows indicate quarterly direction of movement. IOS cap rates are expressed as price-per-acre given land-based valuation methodology. Cold storage rates reflect specialized build costs ($350+/SF) that limit speculative supply. Data is updated quarterly from broker research and transaction comps; individual deals may fall outside stated ranges.'
-  },
-  txns: {
-    title: 'Notable Transactions',
-    source: 'MSCI Real Capital Analytics (RCA), CoStar, broker press releases, SEC filings',
-    body: 'Displays select institutional-scale industrial transactions ($100M+) with a bias toward logistics, cold storage, IOS/outdoor storage, and intermodal sectors. Price, $/SF (or $/acre for IOS), and cap rate are based on reported or estimated figures from broker confirmations and public filings. Cap rates shown are going-in (Year 1 NOI / Purchase Price). Portfolio deals show blended metrics. Buyer/Seller names may be abbreviated. Data is illustrative and should be cross-referenced with RCA or CoStar for confirmed figures.'
-  },
-  commentary: {
-    title: 'Q1 2026 Market Commentary',
-    source: 'CBRE Research, JLL, Cushman & Wakefield, Green Street, industry press (PERE, GlobeSt)',
-    body: 'Qualitative market intelligence synthesized from major brokerage research reports, industry publications, and earnings call transcripts. Covers macro themes affecting industrial CRE including supply/demand dynamics, construction pipeline, cap rate forecasts, tariff and trade policy impacts, and emerging sub-sectors (e.g., electrified IOS). Commentary is refreshed quarterly or as major market events occur.'
-  },
-  headlines: {
-    title: 'Rolling Headlines',
-    source: 'Bloomberg, WSJ, CoStar News, PERE, GlobeSt, Trepp, brokerage research',
-    body: 'Curated news headlines relevant to institutional industrial real estate. Headlines are manually seeded and can be refreshed via the AI Refresh button (which searches the web for the latest industrial CRE news). Each headline includes a source tag and category badge (IOS, Transaction, Debt, REIT, etc.). Headlines can be manually added or removed. The ticker bar at top rotates through headlines every 6 seconds — click to pause/resume.'
-  },
-  benchmarks: {
-    title: 'Key Benchmarks',
-    source: 'Federal Reserve (FRED), Bloomberg, Chatham Financial, CME Group',
-    body: 'Core interest rate benchmarks that drive CRE debt pricing. SOFR (Secured Overnight Financing Rate) is the primary floating-rate index replacing LIBOR. UST 5-Year and 10-Year are the base rates for fixed-rate permanent loans. CMBS BBB- spread represents the risk premium on the lowest investment-grade tranche of commercial mortgage-backed securities. IG BBB OAS is the ICE BofA BBB US Corporate Index Option-Adjusted Spread — the spread over Treasuries for BBB-rated investment grade corporate bonds, a key barometer of credit risk appetite in the broader market that correlates with CRE debt availability. Fed Funds Rate is the overnight target set by the FOMC (currently 3.50-3.75% after 175 bps of cuts since Sep 2024). Prime Rate = Fed Funds + 3.00%. Changes (Δ) are week-over-week.'
-  },
-  leverage: {
-    title: 'Leverage Trend (Quarterly)',
-    source: 'Trepp, CBRE Lending Momentum Index, MBA, Chatham Financial surveys',
-    body: 'Tracks quarterly averages for three key underwriting metrics across industrial CRE originations: LTV (Loan-to-Value) — the loan amount as a percentage of appraised value; DSCR (Debt Service Coverage Ratio) — net operating income divided by annual debt service, where 1.25x+ is considered healthy; Spread — the average spread over SOFR/index for new industrial originations. Trends show lenders gradually loosening standards as rate stability improves, though LTVs remain below pre-2022 levels.'
-  },
-  lending: {
-    title: 'Industrial Lending Terms',
-    source: 'Chatham Financial, CBRE Debt & Structured Finance, JLL Capital Markets, MBA, lender surveys',
-    body: 'Current market terms available for industrial CRE financing across the capital stack. LTV = maximum loan-to-value. Spread = basis points over SOFR (or equivalent index). All-In Rate = estimated total coupon including spread. I/O = interest-only period before amortization begins. Term = loan maturity. Agency refers to Fannie Mae/Freddie Mac (limited industrial). Life Co = insurance company balance sheet loans. CMBS = securitized conduit loans. Bridge/Debt Fund = transitional or value-add financing. Mezz/Pref Equity fills the gap between senior debt and sponsor equity. Rates are ranges reflecting deal quality and sponsorship.'
-  },
-  spreads: {
-    title: 'Lender Spread Comparison',
-    source: 'Chatham Financial, CBRE, JLL Capital Markets, Trepp',
-    body: 'Visual comparison of typical lending spreads (in basis points over SOFR) by lender type for stabilized industrial assets. Life companies and agencies offer the tightest spreads for lower-leverage, long-term deals. Banks are competitive but have pulled back post-SVB. Bridge lenders and debt funds charge higher spreads for transitional/value-add deals with shorter terms and higher LTVs. Mezzanine/preferred equity carries the highest cost as it sits behind senior debt in the capital stack.'
-  },
-  maturity: {
-    title: 'Industrial CRE Maturity Wall',
-    source: 'Trepp, MBA, MSCI Real Capital Analytics, Mortgage Bankers Association',
-    body: 'Shows the volume of industrial CRE loans (in billions) maturing by year. The "maturity wall" represents the refinancing challenge facing borrowers — loans originated during the low-rate 2020-2022 period are now maturing into a higher-rate environment, potentially requiring additional equity or distressed sales. 2027 represents the peak of industrial maturities at ~$91B. Borrowers with floating-rate bridge loans face the most pressure.'
-  },
-  reits: {
-    title: 'Industrial REIT Comp Table',
-    source: 'Bloomberg, S&P Capital IQ, Green Street Advisors, company filings (10-K/10-Q)',
-    body: 'Comparison table of publicly traded REITs with industrial/logistics exposure. Price = last closing price. Mkt Cap = shares outstanding × price. Div Yield = annualized dividend / price. P/NAV = price / Green Street estimated net asset value (below 1.0x = trading at discount to private market value). P/FFO = price / consensus forward Funds From Operations per share. Implied Cap Rate = estimated yield the public market is pricing the portfolio at (derived from EV and NOI). YTD = year-to-date total return. β (beta) = sensitivity to broad market movements. A low P/NAV across the sector suggests public markets are pricing industrial RE cheaper than private markets.'
-  },
-  ffo: {
-    title: '2026 FFO/Share Growth Estimates',
-    source: 'Bloomberg consensus, S&P Capital IQ, Green Street Advisors',
-    body: 'Estimated year-over-year growth in Funds From Operations (FFO) per share for 2026. FFO is the REIT industry\'s standard earnings metric — net income plus depreciation, minus gains on sales. Higher FFO growth indicates stronger operating performance through rent escalations, occupancy gains, or accretive acquisitions. Lineage (LINE) shows the highest growth as a recently public company ramping its platform. Infill REITs (TRNO, REXR) benefit from embedded mark-to-market in coastal markets.'
-  },
-  breits: {
-    title: 'Non-Traded REITs (B-REITs)',
-    source: 'Robert A. Stanger & Co., fund quarterly reports, SEC filings (10-K/10-Q)',
-    body: 'Non-traded REIT vehicles (commonly called B-REITs) that offer institutional-style real estate exposure to high-net-worth investors. AUM = total assets under management. Net Flows = new subscriptions minus redemptions for the quarter. Redemption Queue = pending withdrawal requests that exceed monthly/quarterly limits. NAV/Share = reported net asset value per share (self-reported, may lag market). Gating = whether the fund has imposed limits on monthly redemptions (typically 2% of NAV/month, 5%/quarter). BREIT remains the largest vehicle with significant industrial/logistics exposure.'
-  },
-  odce: {
-    title: 'ODCE & Open-End Core Funds',
-    source: 'NCREIF, fund quarterly reports, consultant surveys (Townsend, Meketa)',
-    body: 'Open-end diversified core equity (ODCE) funds are the institutional benchmark for private real estate. These perpetual-life vehicles are used by pension funds, endowments, and sovereign wealth funds. AUM = gross asset value. Industrial Allocation = percentage of portfolio in industrial/logistics assets (100% = pure-play industrial fund). 1Y Return = trailing 12-month net return. Redemption Queue = pending investor withdrawal requests. Funds like Prologis PTLF and Clarion Lion are pure-play industrial; diversified funds like JPM SPF have significant industrial allocations.'
-  },
-  pefunds: {
-    title: 'Closed-End PE Funds (Industrial Bias)',
-    source: 'Preqin, PERE, fund marketing materials, LP advisory committee reports',
-    body: 'Closed-end private equity real estate funds with significant industrial/logistics allocations. Unlike open-end funds, these have fixed fundraising periods and defined investment/harvest cycles. Vintage = year fundraising began. Raised = total committed capital. Deployed = percentage of committed capital invested. Status: "Fundraising" = still accepting commitments; "Deploying" = actively investing. Funds in the value-add and opportunistic categories target higher returns (12-18% net IRR) through development, repositioning, or distressed acquisitions.'
-  },
-  drypowder: {
-    title: 'Global CRE Dry Powder by Strategy',
-    source: 'Preqin, PERE, ANREV/INREV/NCREIF',
-    body: 'Dry powder represents committed but undeployed capital sitting in closed-end CRE funds globally, broken out by investment strategy. Opportunistic funds ($145B) target distressed or development plays at 15%+ IRR. Value-Add ($98B) targets repositioning at 12-15% IRR. Core/Core-Plus ($62B) targets stabilized assets at 7-10% IRR. Debt Funds ($78B) provide senior and mezzanine financing — this category has grown fastest as banks have pulled back. Total dry powder of $383B represents potential buying power that could deploy into industrial assets over 2-4 year investment periods.'
-  },
-  markets: {
-    title: 'Top Industrial Markets',
-    source: 'CBRE, JLL, Cushman & Wakefield, CoStar Group quarterly market reports',
-    body: 'Rent and occupancy fundamentals for the 14 largest U.S. industrial/logistics markets. Ask Rent = average quoted asking rent ($/SF/year, NNN basis). Effective Rent = rent net of concessions (free rent, TI allowances). Vacancy = total vacant SF / total inventory. YoY Rent Δ = year-over-year change in asking rents. Net Absorption = SF leased minus SF vacated in the trailing period. Pipeline = SF currently under construction. Trend arrows indicate overall market direction considering rent growth, vacancy trajectory, and supply/demand balance. Data is refreshed quarterly from major brokerage reports.'
-  },
-  specialty: {
-    title: 'Specialty Industrial Segments',
-    source: 'CBRE, JLL, CoStar, Newmark, specialty broker surveys',
-    body: 'Rent and vacancy data for niche industrial sub-sectors that command pricing premiums over standard warehouse/distribution. Cold Storage (Class A) = temperature-controlled facilities (-20°F to 35°F) with modern racking and automation. IOS = Industrial Outdoor Storage — paved yards for trucks, containers, equipment, and materials. Electrified IOS = IOS sites with high-amperage electrical infrastructure for EV fleet charging. Intermodal = facilities adjacent to rail terminals with direct container transfer capability. Small Bay = multi-tenant industrial units under 30,000 SF each, typically infill locations. Mega-Box = single-tenant distribution centers over 1,000,000 SF.'
-  },
-  vacancy: {
-    title: 'Vacancy by Sector',
-    source: 'CBRE, CoStar, JLL — national averages across tracked inventory',
-    body: 'Comparison of vacancy rates across industrial sub-sectors, shown as horizontal bars for visual comparison. Lower vacancy indicates tighter supply/demand conditions and stronger landlord pricing power. Electrified IOS (1.5%) and traditional IOS (2.1%) have the tightest vacancy due to zoning scarcity and limited new supply. Cold storage (3.2%) is constrained by high build costs and long development timelines. Mega-Box (7.5%) and Multi-Tenant (8.2%) have the highest vacancy, particularly in Sun Belt markets with aggressive speculative development. Overall industrial vacancy (~7.0%) has risen from the 2022 lows (~3.5%) but remains healthy by historical standards.'
-  },
-  allocators: {
-    title: 'Institutional Allocator Flows (Industrial)',
-    source: 'Preqin, PERE, NCREIF, fund quarterly reports, consultant surveys (Townsend, Meketa, Callan)',
-    body: 'Tracks net capital flows into industrial-focused private market fund managers from institutional allocators (pension funds, endowments, sovereign wealth funds, insurance companies). Industrial AUM = assets under management in industrial/logistics strategies. Net Flow = trailing 12-month net new commitments minus redemptions/distributions. Managers shown represent the largest institutional industrial platforms. Prologis Private Capital includes strategic capital vehicles (PTLF, co-investment accounts). CBRE Investment Management runs both separate accounts and commingled funds. Clarion Partners (now owned by Franklin Templeton) manages the Lion Industrial Trust. Crow Holdings Capital is a Dallas-based industrial developer/investor. GLP Capital Partners is one of the largest global logistics platforms. Flows reflect growing institutional appetite for industrial as a core allocation, though some legacy core funds are seeing redemptions as investors rebalance from the 2021-2022 overweight.'
-  },
-  installoc: {
-    title: 'Recent Institutional Allocations to Closed-End RE / Industrial Funds',
-    source: 'Dakota Marketplace, IPE Real Assets, PERE, public pension board meeting minutes, SEC filings',
-    body: 'Tracks recent disclosed commitments from major institutional allocators (public pension funds, sovereign wealth funds, endowments) to closed-end real estate and industrial-focused funds. Data is sourced from public pension board meeting minutes, regulatory filings, and industry publications. CalPERS data from March 2026 reflects $3.9B in new RE commitments including $500M to BentallGreenOak Institutional Logistics Partners and $500M to GI Partners CalEast Solstice for industrial. Per Dakota Marketplace, U.S. public pensions committed ~$3.4B to private real estate in February 2026 alone across 14 deals >$100M. Industrial and logistics remain the most overweighted sector in institutional RE allocations. Commitments shown are illustrative of the scale and direction of institutional capital; not all pension commitments are publicly disclosed.'
-  },
-  events_ind: {
-    title: 'Industrial & Logistics Events',
-    source: 'NAIOP, Realcomm, InterFace Conference Group, CRE Daily Events Calendar',
-    body: 'Conferences focused on industrial real estate development, logistics, supply chain infrastructure, IOS, cold storage, intermodal, and data centers. NAIOP I.CON is the premier industrial-only conference series (West in March, East in May, Central in fall). Realcomm/IBcon covers CRE technology across all sectors including industrial. Events are sorted by date with links to registration pages. Dates and locations are subject to change — always verify with the organizer before booking travel.'
-  },
-  events_inst: {
-    title: 'Institutional Investor & Pension Events',
-    source: 'IREI, PREA, NCREIF, Nareit, IMN/Informa Connect',
-    body: 'Events targeting institutional investors (pension funds, endowments, sovereign wealth funds, insurance companies) and the investment managers who serve them. PREA (Pension Real Estate Association) hosts the key spring and fall conferences for pension fund RE allocators. IREI VIP Americas is the flagship institutional RE event. NCREIF conferences focus on ODCE fund performance benchmarking. IMN/Informa Connect runs CFO/COO forums for fund operations professionals. Many of these events are invite-only or require institutional investor credentials.'
-  },
-  events_fo: {
-    title: 'Private Wealth & Family Office Events',
-    source: 'IMN/Informa Connect, Opal Group, Family Office Club, DC Finance, CAASA',
-    body: 'Conferences for family offices, private wealth managers, RIAs, and high-net-worth investors with real estate allocations. These events focus on direct investing, co-investment, fund allocation, tax planning, succession, and portfolio strategy. IMN runs the Family Office & Private Wealth forums (West in June at Dana Point, East in October at Coral Gables). Opal Group hosts the large Newport forum (1,000+ attendees). The Family Office Club Summit targets ultra-wealthy direct investors. CAASA runs the Canadian family office summit with SFO-exclusive sessions. DC Finance hosts intimate NYC gatherings for single family offices.'
-  }
-};
-
-function showInfo(key){
-  const d=panelInfo[key]; if(!d) return;
-  document.getElementById('modal-title').textContent=d.title;
-  document.getElementById('modal-src').textContent='Sources: '+d.source;
-  document.getElementById('modal-body').textContent=d.body;
-  document.getElementById('modal').classList.add('open');
-}
-function closeModal(){document.getElementById('modal').classList.remove('open')}
-let expandedCard=null;
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(expandedCard)collapseCard();else closeModal()}});
-
-function updateClock(){const d=new Date();document.getElementById('clock').textContent=d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+' '+d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})}
+function updateClock(){const n=new Date();document.getElementById('clock').textContent=n.toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',timeZoneName:'short'})}
 updateClock();setInterval(updateClock,30000);
-function renderBar(id,items){const c=document.getElementById(id);if(!c)return;c.innerHTML='';items.forEach(it=>{c.innerHTML+=`<div class="bar-row"><span class="bar-label">${it.label}</span><div class="bar-track"><div class="bar-fill" style="width:${it.pct}%;background:linear-gradient(90deg,${it.color}cc,${it.color})"></div></div><span class="bar-val">${it.val}</span></div>`})}
-renderBar('lender-bars',[{label:'Agency',pct:30,color:'#4ea8de',val:'140–170'},{label:'Life Co',pct:35,color:'#00d68f',val:'160–200'},{label:'CMBS',pct:40,color:'#22d3ee',val:'180–220'},{label:'Bank',pct:48,color:'#ffb347',val:'200–275'},{label:'Bridge',pct:65,color:'#ff5c5c',val:'300–425'},{label:'Debt Fund',pct:78,color:'#ff5c5c',val:'375–550'},{label:'Mezz',pct:90,color:'#a78bfa',val:'600–900'},{label:'Constr.',pct:62,color:'#ffb347',val:'300–400'}]);
-renderBar('maturity-bars',[{label:'2025',pct:55,color:'#ffb347',val:'$48B'},{label:'2026',pct:80,color:'#ff5c5c',val:'$72B'},{label:'2027',pct:100,color:'#ff5c5c',val:'$91B'},{label:'2028+',pct:65,color:'#4ea8de',val:'$58B'}]);
-renderBar('dp-bars',[{label:'Opportunistic',pct:97,color:'#ff5c5c',val:'$145B'},{label:'Value-Add',pct:65,color:'#ffb347',val:'$98B'},{label:'Core/Core+',pct:41,color:'#4ea8de',val:'$62B'},{label:'Debt Funds',pct:52,color:'#00d68f',val:'$78B'}]);
-renderBar('ffo-bars',[{label:'LINE',pct:82,color:'#22d3ee',val:'+8.2%'},{label:'TRNO',pct:72,color:'#22d3ee',val:'+7.2%'},{label:'PLD',pct:60,color:'#4ea8de',val:'+6.0%'},{label:'EGP',pct:55,color:'#4ea8de',val:'+5.5%'},{label:'FR',pct:48,color:'#4ea8de',val:'+4.8%'},{label:'REXR',pct:45,color:'#00d68f',val:'+4.5%'},{label:'STAG',pct:35,color:'#ffb347',val:'+3.5%'},{label:'COLD',pct:28,color:'#ff5c5c',val:'+2.8%'},{label:'LXP',pct:22,color:'#ffb347',val:'+2.2%'},{label:'PLYM',pct:18,color:'#a78bfa',val:'+1.8%'}]);
-renderBar('vacancy-bars',[{label:'Elec. IOS',pct:10,color:'#00d68f',val:'1.5%'},{label:'IOS',pct:14,color:'#00d68f',val:'2.1%'},{label:'Small Bay',pct:20,color:'#00d68f',val:'3.0%'},{label:'Cold Stor.',pct:21,color:'#22d3ee',val:'3.2%'},{label:'Intermodal',pct:32,color:'#4ea8de',val:'4.8%'},{label:'Mega-Box',pct:50,color:'#ffb347',val:'7.5%'},{label:'Multi-Ten.',pct:55,color:'#ffb347',val:'8.2%'},{label:'Overall',pct:47,color:'#a78bfa',val:'7.0%'}]);
+document.getElementById('tabBar').addEventListener('click',e=>{const b=e.target.closest('.tab-btn');if(!b)return;document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.tab-panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById('tab-'+b.dataset.tab).classList.add('active');setTimeout(renderAllCharts,50)});
+function toggleCard(h){const card=h.parentElement;const body=card.querySelector('.card-body');const t=h.querySelector('.card-toggle');if(!body||!t)return;body.classList.toggle('collapsed');t.textContent=body.classList.contains('collapsed')?'+':'−'}
+function showModal(t,x){document.getElementById('modalTitle').textContent=t;document.getElementById('modalText').textContent=x;document.getElementById('modalOverlay').classList.add('active')}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('active')}
 
-// BREIT Net Flows Line Chart
-function renderBreitChart(){
-  const canvas=document.getElementById('breit-chart');
-  if(!canvas)return;
-  const ctx=canvas.getContext('2d');
-  const dpr=window.devicePixelRatio||1;
-  const rect=canvas.parentElement.getBoundingClientRect();
-  canvas.width=rect.width*dpr;
-  canvas.height=Math.max(rect.height,160)*dpr;
-  canvas.style.width=rect.width+'px';
-  canvas.style.height=Math.max(rect.height,160)+'px';
-  ctx.scale(dpr,dpr);
-  const W=rect.width,H=Math.max(rect.height,160);
+const tickerItems=['SOFR <span class="neutral">4.31%</span> <span class="tdate">(Apr 4)</span>','10Y UST <span class="neutral">4.28%</span> <span class="tdate">(Apr 4)</span>','PLD <span class="up">$126.40 ▲1.2%</span> <span class="tdate">(Apr 4)</span>','REXR <span class="down">$48.10 ▼0.5%</span> <span class="tdate">(Apr 4)</span>','COLD <span class="up">$24.30 ▲0.8%</span> <span class="tdate">(Apr 4)</span>','STAG <span class="up">$38.20 ▲0.3%</span> <span class="tdate">(Apr 4)</span>','US Ind Vacancy <span class="down">6.2%</span> <span class="tdate">(Q1 \'26)</span>','Log Cap Rate <span class="neutral">5.25%</span> <span class="tdate">(Q1 \'26)</span>','FTSE NAREIT Ind <span class="up">+4.2% YTD</span> <span class="tdate">(Apr 4)</span>','BREIT NAV <span class="neutral">$13.78</span> <span class="tdate">(Mar 31)</span>','Ind Txn Vol TTM <span class="up">$62.4B</span> <span class="tdate">(Q1 \'26)</span>','CMBS Spec Svc <span class="down">2.8%</span> <span class="tdate">(Mar \'26)</span>','Avg Rent <span class="up">$9.85/SF</span> <span class="tdate">(Q1 \'26)</span>'];
+const track=document.getElementById('tickerTrack');let tHTML='';for(let i=0;i<3;i++){tickerItems.forEach(t=>{tHTML+=`<span class="ticker-item">${t}</span>`})}track.innerHTML=tHTML;
 
-  // Quarterly data: [label, netFlow $B]
-  const data=[
-    ['Q1\'21',3.2],['Q2\'21',4.8],['Q3\'21',5.5],['Q4\'21',7.2],
-    ['Q1\'22',8.1],['Q2\'22',6.9],['Q3\'22',3.4],['Q4\'22',-1.8],
-    ['Q1\'23',-3.2],['Q2\'23',-2.8],['Q3\'23',-2.5],['Q4\'23',-2.1],
-    ['Q1\'24',-1.9],['Q2\'24',-1.6],['Q3\'24',-1.4],['Q4\'24',-1.2],
-    ['Q1\'25',-1.5],['Q2\'25',-1.3],['Q3\'25',-1.1],['Q4\'25',-0.9],
-    ['Q1\'26',0.3]
-  ];
+const transactions=[
+{date:'Mar 2026',name:'Prologis US Logistics Portfolio',type:'logistics',market:'Multi-Market',sf:'12.5M',price:'$2.8B',psf:'$224',cap:'4.8%',buyer:'GIC',seller:'Prologis (S/LB)'},
+{date:'Mar 2026',name:'Lineage Logistics Cold Portfolio',type:'cold',market:'National',sf:'4.2M',price:'$1.1B',psf:'$262',cap:'5.5%',buyer:'Lineage (Recap)',seller:'Bay Grove'},
+{date:'Feb 2026',name:'IOS Portfolio — 18 Sites',type:'ios',market:'Southeast US',sf:'N/A',price:'$420M',psf:'$28/SF land',cap:'5.3%',buyer:'Alterra IOS',seller:'Zenith IOS'},
+{date:'Feb 2026',name:'Chicago Intermodal Hub',type:'intermodal',market:'Chicago',sf:'1.8M',price:'$285M',psf:'$158',cap:'5.6%',buyer:'Brookfield',seller:'CenterPoint'},
+{date:'Feb 2026',name:'Amazon BTS Last-Mile (6-Pack)',type:'logistics',market:'Multi-Market',sf:'680K',price:'$195M',psf:'$287',cap:'4.9%',buyer:'CPPIB',seller:'Developer JV'},
+{date:'Jan 2026',name:'DFW Mega-Dist. Campus',type:'logistics',market:'Dallas-FW',sf:'3.2M',price:'$380M',psf:'$119',cap:'5.4%',buyer:'KKR',seller:'Link Logistics'},
+{date:'Jan 2026',name:'Americold Redev. Portfolio',type:'cold',market:'National',sf:'2.1M',price:'$680M',psf:'$324',cap:'5.9%',buyer:'Stonepeak',seller:'Americold'},
+{date:'Jan 2026',name:'NJ Turnpike Logistics Park',type:'logistics',market:'NJ/PANYNJ',sf:'1.4M',price:'$520M',psf:'$371',cap:'4.5%',buyer:'Manulife IM',seller:'Hines'},
+{date:'Dec 2025',name:'Inland Empire Cross-Dock Portfolio',type:'logistics',market:'Inland Empire',sf:'2.8M',price:'$560M',psf:'$200',cap:'4.9%',buyer:'Prologis',seller:'TA Realty'},
+{date:'Dec 2025',name:'Savannah Port Logistics Pkg',type:'logistics',market:'Savannah',sf:'1.9M',price:'$165M',psf:'$87',cap:'5.8%',buyer:'Oxford Properties',seller:'Cabot Properties'},
+{date:'Dec 2025',name:'IOS National Platform — 32 Sites',type:'ios',market:'National',sf:'N/A',price:'$580M',psf:'N/A',cap:'5.4%',buyer:'EQT Exeter',seller:'Blue Owl (Recap)'},
+{date:'Nov 2025',name:'Southeast Cold Chain Portfolio',type:'cold',market:'ATL/CLT/JAX',sf:'1.5M',price:'$410M',psf:'$273',cap:'5.7%',buyer:'AEW',seller:'MedLine Cold'},
+{date:'Nov 2025',name:'Memphis Intermodal & Rail Park',type:'intermodal',market:'Memphis',sf:'2.4M',price:'$195M',psf:'$81',cap:'5.9%',buyer:'Realterm',seller:'IDI Logistics'},
+{date:'Nov 2025',name:'SoFla Last-Mile Portfolio',type:'logistics',market:'South Florida',sf:'520K',price:'$182M',psf:'$350',cap:'4.6%',buyer:'LaSalle IM',seller:'Seagis'},
+{date:'Oct 2025',name:'Indy Mega-Box BTS',type:'logistics',market:'Indianapolis',sf:'1.2M',price:'$98M',psf:'$82',cap:'5.5%',buyer:'Ivanhoe Cambridge',seller:'Becknell'},
+{date:'Oct 2025',name:'Columbus Logistics Campus',type:'logistics',market:'Columbus',sf:'2.0M',price:'$168M',psf:'$84',cap:'5.3%',buyer:'PGIM',seller:'NorthPoint Dev'},
+{date:'Oct 2025',name:'PA I-81 Corridor Portfolio',type:'logistics',market:'PA Corridor',sf:'3.5M',price:'$310M',psf:'$89',cap:'5.5%',buyer:'GLP',seller:'Dermody Properties'},
+{date:'Sep 2025',name:'Houston Ship Channel Industrial',type:'logistics',market:'Houston',sf:'1.6M',price:'$142M',psf:'$89',cap:'5.7%',buyer:'Ares Mgmt',seller:'Stream Realty'},
+{date:'Sep 2025',name:'Lineage Bay Area Cold Expansion',type:'cold',market:'Bay Area',sf:'380K',price:'$165M',psf:'$434',cap:'5.4%',buyer:'Lineage (Dev)',seller:'Build-to-suit'},
+{date:'Sep 2025',name:'IOS Southwest Portfolio — 12 Sites',type:'ios',market:'TX/AZ',sf:'N/A',price:'$210M',psf:'N/A',cap:'5.6%',buyer:'Foundry Commercial',seller:'Private Seller'},
+{date:'Aug 2025',name:'Central Valley Dist. Pkg',type:'logistics',market:'Central Valley',sf:'1.8M',price:'$148M',psf:'$82',cap:'5.6%',buyer:'Clarion Partners',seller:'Panattoni'},
+{date:'Aug 2025',name:'Phoenix West Logistics Park',type:'logistics',market:'Phoenix',sf:'2.5M',price:'$225M',psf:'$90',cap:'5.8%',buyer:'CBRE IM',seller:'VanTrust'},
+{date:'Aug 2025',name:'Norfolk Southern Intermodal Hub',type:'intermodal',market:'Atlanta',sf:'1.1M',price:'$110M',psf:'$100',cap:'5.7%',buyer:'Dalfen Industrial',seller:'Industrial Logistics'},
+];
+const typeColors={logistics:'tag-logistics',cold:'tag-cold',ios:'tag-ios',intermodal:'tag-intermodal'};
+const typeLabels={logistics:'Logistics',cold:'Cold Storage',ios:'IOS',intermodal:'Intermodal'};
+const txnBody=document.getElementById('txnBody');
+transactions.forEach(t=>{const tr=document.createElement('tr');tr.innerHTML=`<td style="white-space:nowrap">${t.date}</td><td>${t.name}</td><td><span class="tag ${typeColors[t.type]}">${typeLabels[t.type]}</span></td><td>${t.market}</td><td style="font-family:var(--font-mono)">${t.sf}</td><td style="font-family:var(--font-mono);font-weight:600">${t.price}</td><td style="font-family:var(--font-mono)">${t.psf}</td><td style="font-family:var(--font-mono)">${t.cap}</td><td>${t.buyer}</td><td>${t.seller}</td>`;txnBody.appendChild(tr)});
 
-  const vals=data.map(d=>d[1]);
-  const maxV=Math.max(...vals),minV=Math.min(...vals);
-  const range=maxV-minV||1;
-  const padL=42,padR=12,padT=16,padB=36;
-  const cW=W-padL-padR,cH=H-padT-padB;
-  const zeroY=padT+((maxV-0)/range)*cH;
+const today=new Date();
+const events={
+industrial:[{name:'NAIOP I.CON',date:'2026-03-10',loc:'Long Beach, CA'},{name:'IWLA Convention',date:'2026-03-23',loc:'Orlando, FL'},{name:'SIOR Spring Conference',date:'2026-04-14',loc:'San Diego, CA'},{name:'ProMat / MODEX',date:'2026-04-20',loc:'Chicago, IL'},{name:'Global Cold Chain Conference',date:'2026-06-08',loc:'Nashville, TN'},{name:'NAIOP CRE.Converge',date:'2026-10-12',loc:'Las Vegas, NV'}],
+institutional:[{name:'IREI Vail Conference',date:'2026-03-02',loc:'Vail, CO'},{name:'PREA Spring Conference',date:'2026-03-18',loc:'New York, NY'},{name:'IMN Beneficial Interest',date:'2026-05-04',loc:'Miami, FL'},{name:'NAREIM Executive Meeting',date:'2026-05-18',loc:'Chicago, IL'},{name:'NCREIF Summer Conference',date:'2026-07-14',loc:'Boston, MA'},{name:'ULI Fall Meeting',date:'2026-10-26',loc:'Dallas, TX'}],
+wealth:[{name:'ADISA Annual Conference',date:'2026-04-06',loc:'Las Vegas, NV'},{name:'iCapital Wealth Summit',date:'2026-05-12',loc:'New York, NY'},{name:'CAIS Alternative Investment Summit',date:'2026-06-15',loc:'Beverly Hills, CA'},{name:'Family Office Networks RE Forum',date:'2026-09-21',loc:'New York, NY'},{name:'Stanger Wealth Summit',date:'2026-10-05',loc:'Scottsdale, AZ'}]
+};
+function renderEvents(id,evts){const el=document.getElementById(id);el.innerHTML=evts.map(e=>{const d=new Date(e.date);const isPast=d<today;return`<div class="metric-row${isPast?' event-past':''}"><div><div style="font-weight:600;color:${isPast?'var(--text-muted)':'var(--text-primary)'}">${e.name}${isPast?' <span class="tag tag-past">PAST</span>':''}</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px">${e.loc}</div></div><div style="font-family:var(--font-mono);font-size:12px;color:${isPast?'var(--text-muted)':'var(--accent-amber)'}">${d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</div></div>`}).join('')}
+renderEvents('eventsIndustrial',events.industrial);
+renderEvents('eventsInstitutional',events.institutional);
+renderEvents('eventsWealth',events.wealth);
 
-  // Grid
-  ctx.strokeStyle='#1e2a3866';ctx.lineWidth=0.5;
-  for(let v=Math.ceil(minV);v<=Math.floor(maxV);v+=2){
-    const y=padT+((maxV-v)/range)*cH;
-    ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(W-padR,y);ctx.stroke();
-    ctx.fillStyle='#7a8a9e';ctx.font='10px JetBrains Mono,monospace';ctx.textAlign='right';
-    ctx.fillText((v>0?'+':'')+v+'B',padL-4,y+3);
-  }
+function drawBarChart(canvasId,labels,datasets,opts={}){const canvas=document.getElementById(canvasId);if(!canvas)return;const ctx=canvas.getContext('2d');const dpr=window.devicePixelRatio||1;const rect=canvas.parentElement.getBoundingClientRect();canvas.width=rect.width*dpr;canvas.height=rect.height*dpr;ctx.scale(dpr,dpr);const W=rect.width,H=rect.height;const pad={top:30,right:20,bottom:50,left:55};const cW=W-pad.left-pad.right,cH=H-pad.top-pad.bottom;let maxVal=0;datasets.forEach(ds=>ds.data.forEach(v=>{if(Math.abs(v)>maxVal)maxVal=Math.abs(v)}));if(opts.maxVal)maxVal=opts.maxVal;maxVal=maxVal*1.15;const hasNeg=datasets.some(ds=>ds.data.some(v=>v<0));const zeroY=hasNeg?pad.top+cH*(maxVal/(2*maxVal)):pad.top+cH;ctx.fillStyle='#111820';ctx.fillRect(0,0,W,H);ctx.strokeStyle='rgba(42,58,78,0.5)';ctx.lineWidth=0.5;for(let i=0;i<=5;i++){const y=pad.top+(cH/5)*i;ctx.beginPath();ctx.moveTo(pad.left,y);ctx.lineTo(W-pad.right,y);ctx.stroke();const val=hasNeg?maxVal-(2*maxVal/5)*i:maxVal/1.15-(maxVal/1.15/5)*i;ctx.fillStyle='#556677';ctx.font='11px IBM Plex Mono';ctx.textAlign='right';ctx.fillText(opts.fmt?opts.fmt(val):val.toFixed(1),pad.left-8,y+4)}const n=labels.length,groupW=cW/n,barCount=datasets.length,barW=Math.min(groupW*0.7/barCount,40);datasets.forEach((ds,di)=>{ctx.fillStyle=ds.color;ds.data.forEach((v,i)=>{const x=pad.left+groupW*i+(groupW-barW*barCount)/2+di*barW;let barH,y;if(hasNeg){barH=(Math.abs(v)/maxVal)*(cH/2);y=v>=0?zeroY-barH:zeroY}else{barH=(v/(maxVal/1.15))*cH;y=pad.top+cH-barH}ctx.fillRect(x,y,barW-2,barH)})});ctx.fillStyle='#8899aa';ctx.font='11px IBM Plex Mono';ctx.textAlign='center';labels.forEach((l,i)=>{ctx.save();const x=pad.left+groupW*i+groupW/2;ctx.translate(x,H-8);ctx.rotate(opts.rotateLabels?-0.4:0);ctx.fillText(l,0,0);ctx.restore()});if(datasets.length>1){let lx=pad.left;datasets.forEach(ds=>{ctx.fillStyle=ds.color;ctx.fillRect(lx,6,12,12);ctx.fillStyle='#8899aa';ctx.font='11px IBM Plex Mono';ctx.textAlign='left';ctx.fillText(ds.label,lx+16,16);lx+=ctx.measureText(ds.label).width+36})}if(hasNeg){ctx.strokeStyle='#8899aa';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pad.left,zeroY);ctx.lineTo(W-pad.right,zeroY);ctx.stroke()}}
+function drawLineChart(canvasId,labels,datasets){const canvas=document.getElementById(canvasId);if(!canvas)return;const ctx=canvas.getContext('2d');const dpr=window.devicePixelRatio||1;const rect=canvas.parentElement.getBoundingClientRect();canvas.width=rect.width*dpr;canvas.height=rect.height*dpr;ctx.scale(dpr,dpr);const W=rect.width,H=rect.height;const pad={top:30,right:20,bottom:40,left:55};const cW=W-pad.left-pad.right,cH=H-pad.top-pad.bottom;let minVal=Infinity,maxVal=-Infinity;datasets.forEach(ds=>ds.data.forEach(v=>{if(v<minVal)minVal=v;if(v>maxVal)maxVal=v}));const range=maxVal-minVal||1;minVal-=range*0.1;maxVal+=range*0.1;ctx.fillStyle='#111820';ctx.fillRect(0,0,W,H);ctx.strokeStyle='rgba(42,58,78,0.5)';ctx.lineWidth=0.5;for(let i=0;i<=5;i++){const y=pad.top+(cH/5)*i;ctx.beginPath();ctx.moveTo(pad.left,y);ctx.lineTo(W-pad.right,y);ctx.stroke();const val=maxVal-((maxVal-minVal)/5)*i;ctx.fillStyle='#556677';ctx.font='11px IBM Plex Mono';ctx.textAlign='right';ctx.fillText(val.toFixed(2)+'%',pad.left-8,y+4)}datasets.forEach(ds=>{ctx.strokeStyle=ds.color;ctx.lineWidth=2.5;ctx.beginPath();ds.data.forEach((v,i)=>{const x=pad.left+(cW/(labels.length-1))*i;const y=pad.top+cH-((v-minVal)/(maxVal-minVal))*cH;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)});ctx.stroke();ds.data.forEach((v,i)=>{const x=pad.left+(cW/(labels.length-1))*i;const y=pad.top+cH-((v-minVal)/(maxVal-minVal))*cH;ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fillStyle=ds.color;ctx.fill()})});ctx.fillStyle='#8899aa';ctx.font='11px IBM Plex Mono';ctx.textAlign='center';labels.forEach((l,i)=>{ctx.fillText(l,pad.left+(cW/(labels.length-1))*i,H-10)});let lx=pad.left;datasets.forEach(ds=>{ctx.fillStyle=ds.color;ctx.fillRect(lx,6,20,3);ctx.fillStyle='#8899aa';ctx.font='11px IBM Plex Mono';ctx.textAlign='left';ctx.fillText(ds.label,lx+24,12);lx+=ctx.measureText(ds.label).width+48})}
 
-  // Zero line
-  ctx.strokeStyle='#7a8a9e88';ctx.lineWidth=1;ctx.setLineDash([4,3]);
-  ctx.beginPath();ctx.moveTo(padL,zeroY);ctx.lineTo(W-padR,zeroY);ctx.stroke();
-  ctx.setLineDash([]);
+function renderAllCharts(){
+drawLineChart('chartCapRates',['Q1\'24','Q2\'24','Q3\'24','Q4\'24','Q1\'25','Q2\'25','Q3\'25','Q4\'25','Q1\'26'],[{label:'Logistics',color:'#3498db',data:[4.60,4.70,4.80,4.90,5.00,5.05,5.10,5.15,5.25]},{label:'Cold Storage',color:'#1abc9c',data:[5.20,5.30,5.40,5.50,5.55,5.60,5.65,5.70,5.75]},{label:'IOS',color:'#9b59b6',data:[5.00,5.10,5.20,5.30,5.40,5.45,5.50,5.55,5.50]},{label:'Intermodal',color:'#f0a030',data:[5.40,5.50,5.60,5.65,5.70,5.75,5.80,5.85,5.80]}]);
+drawBarChart('chartTxnVol',['Q1\'24','Q2\'24','Q3\'24','Q4\'24','Q1\'25','Q2\'25','Q3\'25','Q4\'25','Q1\'26'],[{label:'Industrial Vol',color:'#f0a030',data:[12.5,14.2,13.8,16.1,13.2,15.8,16.5,17.9,15.2]}],{fmt:v=>'$'+v.toFixed(0)+'B'});
+drawBarChart('chartSpreads',['Life Co','Bank','CMBS','Debt Fund','Bridge','Construction'],[{label:'Spread (bps)',color:'#3498db',data:[155,175,195,325,400,350]}],{fmt:v=>v.toFixed(0)+' bps'});
+drawBarChart('chartMaturity',['2024','2025','2026','2027','2028','2029'],[{label:'Ind CMBS Maturities',color:'#e74c3c',data:[8.2,11.5,14.8,12.3,9.1,6.5]}],{fmt:v=>'$'+v.toFixed(0)+'B'});
+drawBarChart('chartFFO',['PLD','REXR','STAG','FR','EGP','COLD','LXP'],[{label:'FFO Growth YoY%',color:'#2ecc71',data:[7.5,5.2,3.8,6.1,6.8,2.1,1.5]}],{fmt:v=>v.toFixed(1)+'%'});
+drawBarChart('chartYieldCap',['PLD','REXR','STAG','FR','EGP','COLD','LXP'],[{label:'Div Yield',color:'#3498db',data:[3.1,3.5,4.0,2.8,2.9,3.8,5.2]},{label:'Implied Cap',color:'#f0a030',data:[4.6,5.1,6.2,5.0,4.9,6.0,6.5]}],{fmt:v=>v.toFixed(1)+'%'});
+drawBarChart('chartBreit',['Q1\'24','Q2\'24','Q3\'24','Q4\'24','Q1\'25','Q2\'25','Q3\'25','Q4\'25','Q1\'26'],[{label:'Net Flows ($B)',color:'#e74c3c',data:[-2.1,-1.8,-1.5,-1.2,-1.0,-0.8,-0.6,-0.4,-0.8]}],{fmt:v=>(v>=0?'+':'')+v.toFixed(1)+'B'});
+drawBarChart('chartDryPowder',['2020','2021','2022','2023','2024','2025'],[{label:'Ind/Log Dry Powder',color:'#9b59b6',data:[22,28,35,42,46,48]}],{fmt:v=>'$'+v.toFixed(0)+'B'});
+drawBarChart('chartVacancy',['Big Box','Warehouse','Flex/Light','Cold Storage','IOS'],[{label:'Vacancy %',color:'#1abc9c',data:[6.8,5.9,7.2,4.5,3.1]}],{fmt:v=>v.toFixed(1)+'%'});
+drawBarChart('chartRents',['NJ/PA','IE','SoFla','Bay Area','Chicago','DFW','ATL','Phoenix','Indy','Memphis'],[{label:'Asking Rent $/SF',color:'#f0a030',data:[16.8,12.5,14.2,18.5,7.2,6.8,6.4,8.9,5.5,4.8]}],{fmt:v=>'$'+v.toFixed(1),rotateLabels:true})}
 
-  // Area fill
-  const stepX=cW/(data.length-1);
-  ctx.beginPath();
-  ctx.moveTo(padL,zeroY);
-  data.forEach((d,i)=>{
-    const x=padL+i*stepX;
-    const y=padT+((maxV-d[1])/range)*cH;
-    if(i===0)ctx.lineTo(x,y);else ctx.lineTo(x,y);
-  });
-  ctx.lineTo(padL+(data.length-1)*stepX,zeroY);
-  ctx.closePath();
-  const grd=ctx.createLinearGradient(0,padT,0,H);
-  grd.addColorStop(0,'rgba(0,214,143,0.15)');
-  grd.addColorStop(0.5,'rgba(0,214,143,0.02)');
-  grd.addColorStop(0.5,'rgba(255,92,92,0.02)');
-  grd.addColorStop(1,'rgba(255,92,92,0.15)');
-  ctx.fillStyle=grd;ctx.fill();
-
-  // Line
-  ctx.beginPath();
-  data.forEach((d,i)=>{
-    const x=padL+i*stepX;
-    const y=padT+((maxV-d[1])/range)*cH;
-    if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
-  });
-  ctx.strokeStyle='#4ea8de';ctx.lineWidth=2;ctx.stroke();
-
-  // Dots
-  data.forEach((d,i)=>{
-    const x=padL+i*stepX;
-    const y=padT+((maxV-d[1])/range)*cH;
-    ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);
-    ctx.fillStyle=d[1]>=0?'#00d68f':'#ff5c5c';ctx.fill();
-  });
-
-  // X labels (every 4th)
-  ctx.fillStyle='#7a8a9e';ctx.font='10px JetBrains Mono,monospace';ctx.textAlign='center';
-  data.forEach((d,i)=>{
-    if(i%4===0||i===data.length-1){
-      const x=padL+i*stepX;
-      ctx.fillText(d[0],x,H-padB+14);
-    }
-  });
-
-  // Annotations
-  ctx.font='bold 10px IBM Plex Sans,sans-serif';
-  ctx.fillStyle='#00d68f';
-  const peakI=4;const peakX=padL+peakI*stepX;const peakY=padT+((maxV-data[peakI][1])/range)*cH;
-  ctx.fillText('Peak +$8.1B',peakX,peakY-8);
-
-  ctx.fillStyle='#ff5c5c';
-  const troughI=8;const troughX=padL+troughI*stepX;const troughY=padT+((maxV-data[troughI][1])/range)*cH;
-  ctx.fillText('Gate -$3.2B',troughX+2,troughY+14);
-
-  ctx.fillStyle='#00d68f';
-  ctx.fillText('Now +$0.3B',padL+(data.length-1)*stepX,padT+((maxV-data[data.length-1][1])/range)*cH-8);
-}
-// Render on tab switch and init
-const origSw=sw;
-function sw(name,el){
-  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
-  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('active'));
-  el.classList.add('active');
-  document.getElementById('pg-'+name).classList.add('active');
-  if(name==='reits')setTimeout(renderBreitChart,50);
-}
-setTimeout(()=>{if(document.getElementById('pg-reits').classList.contains('active'))renderBreitChart()},100);
-let newsHeadlines=[{tag:'Capital',cls:'badge-fund',text:'Private credit cracks redirect capital back to CRE — BREIT posts strongest inflows since 2022',src:'CRE Daily'},{tag:'Txn',cls:'badge-log',text:'Blackstone major seller in Jan: $730M Park Ave Tower, $424M Skyview Park — repositioning to logistics',src:'CRE Daily'},{tag:'IOS',cls:'badge-ios',text:'Electrified IOS (EIOS) emerging as niche asset class driven by EV fleet demand',src:'CRE Daily'},{tag:'REIT',cls:'badge-fund',text:'U.S. equity REITs tripled capital raising in February — sharp rebound in investor appetite',src:'CRE Daily'},{tag:'Debt',cls:'badge-fund',text:'CMBS special servicing hits 11.13% in Feb — 2nd highest since GFC; 2026 maturity wall looms',src:'CRE Daily'},{tag:'Txn',cls:'badge-log',text:'Ares targets 7.3M SF industrial portfolio; EQT RE acquires $575M East Coast industrial from Mapletree',src:'CRE Daily'},{tag:'Txn',cls:'badge-log',text:'Clarion Partners buys $412M Brickyard logistics site in LA — industrial only 11% below pre-pandemic vol',src:'CRE Daily'},{tag:'Flows',cls:'badge-fund',text:'Non-traded REIT inflows fell from $33.2B (2022) to $5.7B (2025) — now rising again',src:'CRE Daily'},{tag:'Macro',cls:'badge-inter',text:'Iran war pushes 10Y from 3.96% to 4.26% in one week; PPI hot at +0.7% vs 0.3% expected',src:'CNBC'},{tag:'Caps',cls:'badge-multi',text:'CRE values remain ~22% below 2022 peak — creating attractive entry point for institutional capital',src:'CRE Daily'},{tag:'Supply',cls:'badge-log',text:'Industrial bulk occupancies jump 25% — recovery gaining momentum for big-box space',src:'GlobeSt'},{tag:'Txn',cls:'badge-log',text:'IP Capital launches SE industrial fund with $1B buying power targeting logistics acquisitions',src:'CRE Daily'},{tag:'Debt',cls:'badge-fund',text:'Banks have ~$300B exposure to private credit via opaque SPVs — investor concern rising',src:'CRE Daily'},{tag:'Policy',cls:'badge-inter',text:'FOMC meeting Mar 18-19 — expected hold at 3.50-3.75%; markets pricing 1 cut by Dec',src:'Fed'},{tag:'IOS',cls:'badge-ios',text:'Zenith IOS closes $315M NJ/PA yard portfolio at 4.85% cap — institutional bid accelerating',src:'RCA'}];
-let tickerIdx=0,tickerPaused=false;
-function renderTicker(){const el=document.getElementById('ticker-text');if(!el||!newsHeadlines.length)return;el.style.opacity=0;setTimeout(()=>{el.textContent='▸ '+newsHeadlines[tickerIdx%newsHeadlines.length].text;el.style.opacity=1},300)}
-function advanceTicker(){if(!tickerPaused){tickerIdx=(tickerIdx+1)%newsHeadlines.length;renderTicker()}}
-function toggleTicker(){tickerPaused=!tickerPaused;document.getElementById('ticker').style.borderColor=tickerPaused?'var(--amb)':'var(--bdr)'}
-function renderNewsList(){const l=document.getElementById('news-list');l.innerHTML=newsHeadlines.map((h,i)=>`<div class="news-item"><span class="pill badge ${h.cls}">${h.tag}</span><span>${h.text}</span><span class="src">${h.src}</span><span class="del" onclick="rmHL(${i})">✕</span></div>`).join('')}
-function rmHL(i){newsHeadlines.splice(i,1);renderNewsList();tickerIdx=0;renderTicker()}
-function toggleAddForm(){document.getElementById('add-form').classList.toggle('open')}
-function addHeadline(){const t=document.getElementById('add-text').value.trim(),s=document.getElementById('add-source').value.trim()||'Manual';if(!t)return;newsHeadlines.unshift({tag:'New',cls:'badge-multi',text:t,src:s});renderNewsList();document.getElementById('add-text').value='';document.getElementById('add-source').value='';document.getElementById('add-form').classList.remove('open');tickerIdx=0;renderTicker()}
-function refreshNews(){alert('Ask Claude: "Refresh my CRE Monitor headlines" — it will search for the latest industrial CRE news.')}
-renderNewsList();renderTicker();setInterval(advanceTicker,6000);
-
-// EXPAND / COLLAPSE CARDS
-function expandCard(btn){
-  const card=btn.closest('.card');
-  if(!card||card.classList.contains('expanded'))return collapseCard();
-  if(expandedCard)collapseCard();
-  card.classList.add('expanded');
-  document.getElementById('expand-backdrop').classList.add('open');
-  btn.textContent='−';
-  btn.title='Collapse';
-  expandedCard=card;
-  // Re-render BREIT chart if it's in this card
-  if(card.querySelector('#breit-chart'))setTimeout(renderBreitChart,50);
-}
-function collapseCard(){
-  if(!expandedCard)return;
-  const btn=expandedCard.querySelector('.expand-btn');
-  expandedCard.classList.remove('expanded');
-  document.getElementById('expand-backdrop').classList.remove('open');
-  if(btn){btn.textContent='+';btn.title='Expand';}
-  // Re-render BREIT chart back to small size
-  if(expandedCard.querySelector('#breit-chart'))setTimeout(renderBreitChart,50);
-  expandedCard=null;
-}
-
-// Inject expand buttons into all card-hdr elements
-document.querySelectorAll('.card-hdr').forEach(hdr=>{
-  const btn=document.createElement('span');
-  btn.className='expand-btn';
-  btn.textContent='+';
-  btn.title='Expand';
-  btn.onclick=function(){expandCard(this)};
-  hdr.appendChild(btn);
-});
+setTimeout(renderAllCharts,100);
+window.addEventListener('resize',()=>{clearTimeout(window._rc);window._rc=setTimeout(renderAllCharts,200)});
 </script>
 </body>
 </html>
